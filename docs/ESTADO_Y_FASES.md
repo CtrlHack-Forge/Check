@@ -1,0 +1,246 @@
+# CHECK — Estado actual y fases sugeridas
+
+Fecha del análisis: 15/12/2026. Rama: `develop` (último commit `98f1551`).
+
+> **Alcance y límites.** Se armó con `README.md`, el historial de git, `docs/` y las notas de
+> trabajo del 28/11/2026, más una verificación parcial del 15/12/2026: el sitio publicado en Vercel
+> carga, producción tiene 4 locales, `commercial_gate` y `mfa_required` están en `false`, y una
+> compra de prueba llegó hasta «Ya pagué» y se canceló. **No se verificaron en vivo las migraciones
+> 14–23, las Edge Functions ni los avisos de seguridad, y no se ejecutó ninguna suite de pruebas.**
+
+## 1. Resumen
+
+CHECK es una plataforma para locales y organizadores de eventos en La Paz, Bolivia: venta de
+entradas con pago verificado manualmente (sin pasarela), un QR por persona y control de acceso en
+puerta.
+
+| Pieza | Tecnología | Carpeta |
+|---|---|---|
+| App (administrador, staff, superadmin) | Flutter (Web, Android, iOS) | `app/` |
+| Backend | Supabase: Auth, PostgreSQL con RLS, RPC, triggers, Realtime, `pg_cron`, Edge Functions | `supabase/` |
+| Sitio público y compra | HTML/CSS/JS estático | `website/` |
+
+Las reglas de negocio se exigen en la base de datos; la interfaz solo las explica.
+
+## 2. Qué está hecho
+
+### Backend y reglas de negocio
+- Migraciones 01–23 escritas; 14–23 aplicadas en producción (`lvejfwatzdqpzftjraut`) el 28/11/2026
+  según el registro de trabajo.
+- Ciclo de vida del evento con auditoría, categorías con cupos y aforo, precios históricos,
+  máximo 3 pedidos activos por teléfono y sin sobreventa.
+- Prueba gratuita de 14 días, restricciones comerciales y planes (interruptor apagado).
+- MFA TOTP exigido en la base, con recuperación y revocación de sesiones (interruptor apagado).
+- Aviso al administrador de pagos sin revisar tras el corte de las 10:00.
+- 3 Edge Functions: `create-staff`, `create-venue`, `mfa-reset`.
+
+### App
+- Registro con OTP, inicio de sesión por rol, paneles de administrador, staff y superadmin.
+- Gestión de eventos, categorías, personal, pagos, avisos de vencimiento (panel).
+- Demo sin backend (`DEMO=true`) y simulación de escaneo (`SCAN_SIMULATION`, activa por defecto).
+
+### Sitio web
+- Landing, página de organizadores y catálogo de eventos.
+- Compra sin cuenta: categorías, reserva, datos de pago, «Ya pagué», enlace privado del pedido.
+- Publicado en Vercel (`check-seven-alpha.vercel.app`); la demo pública está en un proyecto aparte.
+- Probado el 15/12/2026 en producción: catálogo, detalle, reserva, datos de pago, «Ya pagué»,
+  enlace privado y «Mis pedidos».
+
+### Pruebas registradas (27/11/2026)
+- `flutter analyze` sin hallazgos; pruebas unitarias y de widgets aprobadas.
+- SQL de regresión: 50/51, 47/48, 55/55, 11/11 (los fallos fueron de las pruebas y se corrigieron).
+- Concurrencia por HTTP 5/5; seguridad de la API anónima 9/9.
+
+## 3. Qué falta
+
+Hay **28 pendientes** repartidos en las fases de la sección 4. No hay lista aparte: cada tarea
+vive en la tabla de su fase, con su ID (`F1-01`) y, entre paréntesis, el número que tenía en las
+versiones anteriores de este documento. El pendiente 1 (escáner) se dividió en tres partes para que
+ambas personas participen en la Fase 2, así que hay **30 filas** de trabajo.
+
+| Fase | Filas | Pendientes originales |
+|---|---|---|
+| 1. Verificar producción | 3 | 2, 8, 28 |
+| 2. Escáner de cámara | 3 (partes de 1 pendiente) | 1 |
+| 3. Seguridad e interruptores | 5 | 3, 4, 5, 6, 7 |
+| 4. Pulido para compradores y piloto | 5 | 22, 23, 24, 25, 26 |
+| 5. Funcionalidad de operación | 5 | 9, 10, 11, 12, 13 |
+| 6. Calidad y cierre | 9 | 14, 15, 16, 17, 18, 19, 20, 21, 27 |
+
+## 4. Fases
+
+Leyenda. **Prioridad:** Alta, Media, Baja. **Dificultad:** Baja (horas), Media (días), Alta
+(semana o más; es una estimación mía, no medida). **Estado:** Pendiente, Parcial.
+**Responsable:** persona y, tras el guion, el tipo de trabajo (Backend, Frontend, Pruebas). Las
+dependencias usan los IDs de esta sección.
+
+### Fase 1 — Verificar producción (sin cambios de código)
+
+- **Qué queremos:** comprobar que producción funciona de punta a punta antes de construir encima.
+- **Antes de empezar:** acceso a Supabase y Vercel de producción; una cuenta de administrador de
+  «Local de Revisión» y un correo real para el registro; el evento de prueba activo (ver F1-03).
+- **En paralelo:** Roger hace F1-01 y F1-03 (van en cadena) y Geraldine hace F1-02, que es
+  independiente. F3-05, F6-01 y las tareas de la Fase 4 pueden empezar ya.
+- **Resultado:** una compra de prueba llega a un QR válido y no hay hallazgos de nivel ERROR nuevos.
+
+| ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
+|---|---|---|---|---|---|---|
+| F1-01 (2) | Prueba real en producción. Registro con correo real (código OTP). Completar la compra: aprobación o rechazo por el administrador, emisión y vista del QR. Ya probado el 15/12/2026: catálogo, reserva, datos de pago, «Ya pagué» y cancelación. | Alta | — | Media | Parcial | Roger — Pruebas |
+| F1-02 (8) | Revisar los avisos de seguridad (`get_advisors`) de producción. Sin hallazgos ERROR nuevos. | Alta | — | Baja | Pendiente | Geraldine — Backend |
+| F1-03 (28) | Residuos de la prueba: el evento «PRUEBA CHECK (borrar)» (`8a985708-9689-42c2-8651-b3798da7f5ae`, «Local de Revisión») sigue **activo y visible**; su pedido CHK-1018 está cancelado. **Decisión del propietario (15/12/2026): dejarlo activo** para seguir probando. Retirarlo (borrador o finalizado) antes del piloto: vence el 21/12/2026 22:00 (hora de Bolivia) y un comprador real podría reservarlo. Los datos de cobro de ese local son de relleno. | Media | F1-01 (misma persona) | Baja | Pendiente | Roger — Backend |
+
+### Fase 2 — Escáner de cámara real
+
+- **Qué queremos:** que el staff valide entradas con la cámara del celular, que es hoy el
+  bloqueante principal del producto. El pendiente 1 se divide en tres partes para repartirlo.
+- **Antes de empezar:** F1-01 terminada, para tener QR comprados y válidos con los que probar; elegir
+  el paquete de lectura de QR de Flutter para web y móvil (decisión técnica pendiente). Las pruebas
+  SQL no se corren en producción: F2-01a necesita un proyecto de desarrollo, y `CHECK-DEV` está
+  pausado (ver F6-01 y F6-09).
+- **En paralelo:** Geraldine hace F2-01a (base de datos) y Roger hace F2-01b y F2-01c (app), sin
+  tocar los mismos archivos. También la Fase 3 y las tareas de la Fase 4.
+- **Resultado:** un staff escanea con cámara real un QR comprado, el reingreso se rechaza, y
+  `SCAN_SIMULATION` queda apagado en la app real (se mantiene en la demo).
+  **Punto de unión:** la prueba final con cámara real y un QR real necesita ambas partes
+  terminadas; se hace entre los dos al cerrar la fase y no es una tarea de una sola persona.
+
+| ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
+|---|---|---|---|---|---|---|
+| F2-01a (1) | Backend del escáner: confirmar o ajustar en la base la validación en línea que usará el lector (un QR por persona, sin reingreso, en borrador no se admite) y cubrirla con pruebas SQL de reingreso y de borrador. | Alta | F1-01 | Media | Pendiente | Geraldine — Backend y pruebas SQL |
+| F2-01b (1) | Frontend del escáner: lector de QR por cámara en la app (web y móvil) conectado a la validación existente. Apagar `SCAN_SIMULATION` en la app real y mantenerlo en la demo. No vender eventos reales sin esto. | Alta | F1-01 | Alta | Pendiente | Roger — Frontend |
+| F2-01c (1) | Pruebas del escáner en la app: pruebas de widgets y unitarias del lector (con dobles) y del rechazo del reingreso en pantalla; prueba manual con cámara real. | Alta | F2-01b (misma persona) | Media | Pendiente | Roger — Pruebas |
+
+### Fase 3 — Seguridad e interruptores
+
+- **Qué queremos:** endurecer el acceso y activar las restricciones sin dejar a nadie fuera.
+- **Antes de empezar:** F1-01 y F1-02 terminadas; tener a mano la reversión de `docs/despliegue.md`
+  (`update public.platform_settings set mfa_required = false` y `commercial_gate = false`).
+- **En paralelo:** Roger hace F3-02 y F3-04 (pruebas manuales de acceso). Geraldine hace F3-01 y
+  F3-03 (van en cadena) y F3-05. Ninguna tarea de uno depende de otra del otro. También la Fase 2
+  y la Fase 4.
+- **Resultado:** MFA probado con autenticador real, interruptores activados con la reversión a
+  mano, Google validado y los locales reales con datos de cobro.
+
+| ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
+|---|---|---|---|---|---|---|
+| F3-01 (3) | Datos de cobro de los locales reales. Hoy solo «Local de Revisión» los tiene (de relleno); Bohemio club, pedro locura y Pudor Club no. Sin ellos nadie puede comprar. | Alta | — | Baja | Pendiente | Geraldine — Backend |
+| F3-02 (4) | Probar MFA con un autenticador real y, solo entonces, activar `mfa_required`. | Alta | F1-01 | Media | Pendiente | Roger — Pruebas |
+| F3-03 (5) | Revisar los locales existentes y activar `commercial_gate` (prueba o plan por local). | Media | F3-01 (misma persona) | Media | Pendiente | Geraldine — Backend |
+| F3-04 (6) | Validar Google OAuth manualmente. | Media | — | Media | Pendiente | Roger — Pruebas |
+| F3-05 (7) | Corregir el correo con errata (`@gmai.com`) de la cuenta de staff; lo hace el administrador en Personal. | Baja | — | Baja | Pendiente | Geraldine — Frontend |
+
+### Fase 4 — Pulido para compradores y piloto real
+
+- **Qué queremos:** que lo que ve un comprador real sea claro, y después hacer un piloto con un
+  local y un evento pequeño, con el equipo presente en puerta.
+- **Antes de empezar:** para las tareas de la tabla, nada. Para el **piloto** (no es una tarea
+  numerada) hacen falta F2-01 (las tres partes) y la Fase 3 terminadas. Tomar antes las dos
+  decisiones del propietario sobre los eventos de referencia y la cancelación (sección 5).
+- **En paralelo:** Geraldine hace F4-01, F4-02 (en cadena) y F4-05; Roger hace F4-03 y F4-04. Las
+  cinco pueden ir a la vez que las Fases 2 y 3. **Punto de unión:** el piloto lo hacen los dos.
+- **Resultado:** catálogo sin contenido vencido ni mensajes contradictorios, reglas de cancelación
+  explicadas, y un piloto sin incidentes con la lista de fallos anotada.
+
+| ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
+|---|---|---|---|---|---|---|
+| F4-01 (22) | UI/UX: el catálogo muestra a la vez «Todavía no hay eventos públicos» y 12 «eventos de referencia» con fechas del 27 al 29/11/2026, ya pasadas, bajo «Cartelera de las capturas». Retirarlos, actualizar fechas o dejarlos solo en la demo. | Alta | Decisión del propietario | Baja | Pendiente | Geraldine — Frontend |
+| F4-02 (23) | UI/UX: la tarjeta de un evento de referencia dice «sin venta habilitada» pero su detalle ofrece «Probar compra». Unificar el mensaje. | Media | F4-01 (misma persona) | Baja | Pendiente | Geraldine — Frontend |
+| F4-03 (24) | UI/UX: «No se pudo cargar el catálogo» es genérico y solo ofrece «Reintentar». Distinguir sin conexión, base caída y configuración errónea. | Media | — | Baja | Pendiente | Roger — Frontend |
+| F4-04 (25) | Flujo: los eventos terminados siguen en estado `active` («Noche de Revisión», terminó el 6/12; «Fiesta de Revisión», el 13/12). Pasan a «finalizado» solos o se avisa al administrador. *A confirmar:* cómo los muestra su panel y si ya existe un cierre automático. | Media | — | Media | Pendiente | Roger — Backend |
+| F4-05 (26) | Flujo/UX: tras «Ya pagué» el comprador ya no puede cancelar. Probablemente es intencional (el pago informado conserva el cupo), pero deja sin salida a quien se equivoca. Decidir la regla y explicarla en pantalla. *A confirmar:* si el administrador puede cancelarlo desde la app (se canceló por SQL). | Media | Decisión del propietario | Media | Pendiente | Geraldine — Backend y Frontend |
+
+### Fase 5 — Funcionalidad de operación
+
+- **Qué queremos:** cubrir lo que falta para operar a diario, priorizado según lo que enseñe el
+  piloto.
+- **Antes de empezar:** el piloto de la Fase 4 hecho. Elegir proveedor de correo (para F5-01).
+- **En paralelo:** Roger hace F5-02, F5-03 y F5-05; Geraldine hace F5-01 y F5-04. No hay
+  dependencias entre ellas dentro de la fase. F5-03 y F5-04 tocan probablemente las mismas
+  pantallas de staff que F2-01b (de Roger): F5-04 es de Geraldine, así que conviene que ella lea
+  antes lo que Roger dejó en la Fase 2.
+- **Resultado:** avisos por correo, recuperación de contraseña y herramientas de caja e ingreso
+  manual en uso; el modo offline decidido con datos del piloto.
+
+| ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
+|---|---|---|---|---|---|---|
+| F5-01 (9) | Envío de avisos de vencimiento por correo (7, 3 y 1 días y al vencer). Hoy solo hay panel y falta proveedor. | Media | Decisión de proveedor de correo | Media | Pendiente | Geraldine — Backend |
+| F5-02 (10) | Recuperación de contraseña. | Media | — | Media | Pendiente | Roger — Frontend |
+| F5-03 (11) | Ventas presenciales por staff y cierre de caja. | Media | Piloto; F2-01b (misma persona) | Alta | Pendiente | Roger — Backend y Frontend |
+| F5-04 (12) | Pantalla de ingreso manual y carga masiva CSV. | Media | F2-01b (de la otra persona, fase anterior) | Media | Pendiente | Geraldine — Frontend |
+| F5-05 (13) | Operación offline. La decisión actual es validar solo en línea; solo si el piloto demuestra que la conexión en puerta es un problema real. | Baja | Piloto | Alta | Pendiente | Roger — Backend y Frontend |
+
+### Fase 6 — Calidad y cierre
+
+- **Qué queremos:** dejar el proyecto probado, ordenado y reproducible, y cerrar el entorno
+  temporal.
+- **Antes de empezar:** nada para la mayoría; F6-09 exige todo lo anterior estable y la
+  confirmación expresa del propietario.
+- **En paralelo:** Roger hace F6-01, F6-03, F6-05 y F6-09; Geraldine hace F6-02, F6-04, F6-06,
+  F6-07 y F6-08. Las cadenas F6-01 → F6-09 y F6-02 → F6-04 quedan cada una con una sola persona.
+  **F6-01 puede adelantarse** a cualquier fase si se necesita probar el sitio en local.
+  **Punto de unión:** F6-09 cierra el proyecto y depende del trabajo de los dos; la hace Roger
+  solo cuando Geraldine confirme que sus tareas de la fase están cerradas.
+- **Resultado:** pruebas actualizadas y con integración continua, local apuntando a una base
+  válida, árbol de archivos limpio y `CHECK-DEV` eliminado.
+
+| ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
+|---|---|---|---|---|---|---|
+| F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que está pausado (su dominio ya no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. | Alta | Decisión del propietario | Baja | Pendiente | Roger — Backend |
+| F6-02 (14) | Actualizar `website/tests/navigation.mjs`, escrita para el sitio anterior, a `organizadores.html`. | Media | — | Media | Pendiente | Geraldine — Pruebas |
+| F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. | Baja | — | Media | Pendiente | Roger — Frontend |
+| F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Pendiente | Geraldine — Pruebas |
+| F6-05 (17) | Automatizar el despliegue de la demo pública (hoy se redespliega a mano). | Baja | — | Baja | Pendiente | Roger — Backend |
+| F6-06 (18) | La pantalla `/comprar` de la app sigue sin enlace. Preguntar antes de eliminarla. | Baja | Decisión del propietario | Baja | Pendiente | Geraldine — Frontend |
+| F6-07 (19) | Archivos sin versionar en la raíz: `.claude/`, `scripts/`, 3 CSV y `app/resultado_pruebas.txt` (log sin valor). Decidir si se versionan o se ignoran. | Baja | — | Baja | Pendiente | Geraldine — Repositorio |
+| F6-08 (27) | Accesibilidad: dos enlaces «Ver detalles» por tarjeta (uno con nombre accesible y otro genérico) y título del evento repetido en el detalle. | Baja | — | Baja | Pendiente | Geraldine — Frontend |
+| F6-09 (20) | Eliminar `CHECK-DEV` (`xcvmdtaxymuvudppmqjs`, hoy pausado). **Solo con confirmación expresa** del propietario; no es `lvejfwatzdqpzftjraut` (producción). Borrar también `app/env/dev.json` local. | Baja | F6-01 (misma persona); todo lo anterior estable (incluye tareas de Geraldine) | Baja | Pendiente | Roger — Backend |
+
+### Resumen del orden
+
+| Fase | Objetivo | Riesgo | Depende de |
+|---|---|---|---|
+| 1 | Verificar producción | Bajo | — |
+| 2 | Escáner de cámara | Medio | F1-01 |
+| 3 | Seguridad e interruptores | Alto (afecta usuarios) | F1-01, F1-02 |
+| 4 | Pulido y piloto real | Medio | Tareas: nada. Piloto: Fases 2 y 3 |
+| 5 | Funcionalidad de operación | Medio | Piloto |
+| 6 | Calidad y cierre | Bajo | F6-09 exige lo anterior |
+
+Las fases 2, 3 y las tareas de la 4 pueden avanzar a la vez entre personas distintas; el piloto de
+la 4 exige las dos primeras.
+
+No se probaron aún: aprobación o rechazo por el administrador, emisión y vista del QR, ni el
+aspecto en celular del flujo de compra real (la prueba simulada sí lo cubre, sin desplazamiento
+horizontal).
+
+### Reparto entre Roger y Geraldine
+
+Cada uno tiene **15 de las 30 filas** y trabajo en las seis fases. El reparto no es al azar puro:
+lo hice mezclando tipos y manteniendo juntas las tareas encadenadas para que una persona no espere
+a la otra.
+
+| Persona | Filas | Backend | Frontend | Pruebas |
+|---|---|---|---|---|
+| Roger | F1-01, F1-03, F2-01b, F2-01c, F3-02, F3-04, F4-03, F4-04, F5-02, F5-03, F5-05, F6-01, F6-03, F6-05, F6-09 | F1-03, F4-04, F5-03, F5-05, F6-01, F6-05, F6-09 | F2-01b, F4-03, F5-02, F5-03, F5-05, F6-03 | F1-01, F2-01c, F3-02, F3-04 |
+| Geraldine | F1-02, F2-01a, F3-01, F3-03, F3-05, F4-01, F4-02, F4-05, F5-01, F5-04, F6-02, F6-04, F6-06, F6-07, F6-08 | F1-02, F2-01a, F3-01, F3-03, F4-05, F5-01 | F3-05, F4-01, F4-02, F4-05, F5-04, F6-06, F6-08 | F2-01a (SQL), F6-02, F6-04 |
+
+**Dependencias entre personas que no se pudieron evitar (señaladas):**
+- **Cierre de la Fase 2:** la prueba con cámara real y QR real necesita F2-01a (Geraldine) y
+  F2-01b (Roger).
+- **Piloto (Fase 4):** lo hacen los dos y exige las Fases 2 y 3.
+- **F6-09 (Roger):** depende de que las tareas de Geraldine en la Fase 6 estén cerradas.
+- **F5-04 (Geraldine):** reutiliza las pantallas de staff que Roger toca en F2-01b (fase anterior,
+  no dentro de la misma fase).
+- **F2-01a (Geraldine):** sus pruebas SQL necesitan un proyecto de desarrollo; `CHECK-DEV` está
+  pausado y su estado se decide en F6-01 y F6-09 (de Roger).
+
+## 5. Decisiones que dependen del propietario
+
+- Orden entre las fases 2 y 3 si hay prisa por un primer evento.
+- Si el offline entra en alcance o queda fuera (F5-05).
+- Qué proveedor de correo usar para los avisos (F5-01).
+- Si el comprador debe poder cancelar tras «Ya pagué» (F4-05).
+- Qué hacer con los «eventos de referencia» del sitio: retirarlos, actualizar sus fechas o dejarlos
+  solo en la demo (F4-01 y F4-02).
+- A qué base apuntar la configuración local (F6-01) y si se elimina `/comprar` (F6-06).
+- Cuándo y si se elimina `CHECK-DEV` (F6-09).
