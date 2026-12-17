@@ -86,8 +86,22 @@ dependencias usan los IDs de esta sección.
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
 | F1-01 (2) | Prueba real en producción. Registro con correo real (código OTP). Completar la compra: aprobación o rechazo por el administrador, emisión y vista del QR. Ya probado el 15/12/2026: catálogo, reserva, datos de pago, «Ya pagué» y cancelación. | Alta | — | Media | Parcial | Roger — Pruebas |
-| F1-02 (8) | Revisar los avisos de seguridad (`get_advisors`) de producción. Sin hallazgos ERROR nuevos. | Alta | — | Baja | Pendiente | Geraldine — Backend |
+| F1-02 (8) | Revisar los avisos de seguridad (`get_advisors`) de producción. Sin hallazgos ERROR nuevos. **Hecho el 17/12/2026:** 0 ERROR y 3 tipos de WARN (detalle debajo de la tabla). | Alta | — | Baja | Hecho | Geraldine — Backend |
 | F1-03 (28) | Residuos de la prueba: el evento «PRUEBA CHECK (borrar)» (`8a985708-9689-42c2-8651-b3798da7f5ae`, «Local de Revisión») sigue **activo y visible**; su pedido CHK-1018 está cancelado. **Decisión del propietario (15/12/2026): dejarlo activo** para seguir probando. Retirarlo (borrador o finalizado) antes del piloto: vence el 21/12/2026 22:00 (hora de Bolivia) y un comprador real podría reservarlo. Los datos de cobro de ese local son de relleno. | Media | F1-01 (misma persona) | Baja | Pendiente | Roger — Backend |
+
+**Resultado de F1-02 (17/12/2026, `lvejfwatzdqpzftjraut`).** Migraciones registradas en producción:
+01–23 (26 entradas). Avisos de seguridad: **0 ERROR**, 3 tipos de WARN:
+
+- **6 funciones `SECURITY DEFINER` ejecutables por `anon`:** `create_order`, `get_order`,
+  `declare_payment`, `cancel_order`, `public_events` y `platform_status`. Son la API de compra sin
+  cuenta y es intencional: las de pedido exigen el token privado, `public_events` filtra lo
+  publicable y `platform_status` solo da registro abierto, mantenimiento y mensaje.
+- **40 funciones `SECURITY DEFINER` ejecutables por `authenticated`:** se revisó el código en vivo;
+  todas validan permisos por dentro (`private.owns_event`, `private.is_super_admin`, `auth.uid()`
+  o el token del pedido) y todas fijan `search_path = ""`. Intencional; no se cambia nada.
+- **Protección de contraseñas filtradas desactivada** (Auth, HaveIBeenPwned). Es un ajuste del
+  panel de Supabase (Authentication → Attack Protection) y en Supabase depende del plan (Pro en
+  adelante); lo decide el propietario. No bloquea el piloto.
 
 ### Fase 2 — Escáner de cámara real
 
