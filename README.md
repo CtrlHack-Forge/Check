@@ -172,12 +172,13 @@ Detalle y las 22 decisiones aprobadas: [docs/reglas-negocio-v1.md](docs/reglas-n
 | `node website/tests/app_demo.mjs` | App demo en navegador real | 8/9: «adelante» del navegador no funciona tras retroceder |
 
 Las pruebas SQL **nunca** se ejecutan en producción; terminan en una excepción `RESULTS: …` que
-revierte todo. Sin `CHECK-DEV`, se corren en un Postgres temporal local con Supabase simulado (el
-script para montarlo no está en el repositorio). `14_status_audit_trial.sql` es histórica. La de
+revierte todo. Sin `CHECK-DEV`, se corren en un Postgres temporal local con Supabase simulado:
+`cd supabase/tests/local && npm ci && npm test`. `14_status_audit_trial.sql` es histórica. La de
 concurrencia y la de la API necesitan un proyecto de Supabase que no sea producción: hoy no hay
 ninguno.
 
-No hay integración continua ni pruebas de extremo a extremo con sesiones reales.
+La integración continua está en `.github/workflows/pruebas.yml`. No hay pruebas de extremo a
+extremo con sesiones reales.
 
 ## Pendiente y limitaciones conocidas
 

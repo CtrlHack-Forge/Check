@@ -225,7 +225,7 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 | F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que ya no se usa (está pausado y su dominio no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. | Alta | Decisión del propietario | Baja | Pendiente | Roger — Backend |
 | F6-02 (14) | Actualizar `website/tests/navigation.mjs`, escrita para el sitio anterior, a `organizadores.html`. | Media | — | Media | Hecho | Geraldine — Pruebas |
 | F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. | Baja | — | Media | Pendiente | Roger — Frontend |
-| F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Pendiente | Geraldine — Pruebas |
+| F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Parcial | Geraldine — Pruebas |
 | F6-05 (17) | Automatizar el despliegue de la demo pública (hoy se redespliega a mano). | Baja | — | Baja | Pendiente | Roger — Backend |
 | F6-06 (18) | La pantalla `/comprar` de la app sigue sin enlace. Preguntar antes de eliminarla. | Baja | Decisión del propietario | Baja | Pendiente | Geraldine — Frontend |
 | F6-07 (19) | Archivos sin versionar en la raíz: `.claude/`, `scripts/`, 3 CSV y `app/resultado_pruebas.txt` (log sin valor). Decidir si se versionan o se ignoran. | Baja | — | Baja | Pendiente | Geraldine — Repositorio |
@@ -235,6 +235,9 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 **Resultado (24/12/2026).**
 
 - **F6-02:** `navigation.mjs` prueba la entrada y `organizadores.html`.
+- **F6-04 (parcial):** `.github/workflows/pruebas.yml` corre las pruebas SQL (Postgres temporal,
+  `supabase/tests/local/`), las del sitio y las de la app. Faltan las de extremo a extremo con
+  sesiones reales, que necesitan un proyecto de Supabase que no sea producción.
 - **F6-08:** un solo enlace accesible por tarjeta y el título ya no se repite en el detalle.
 
 ### Resumen del orden
