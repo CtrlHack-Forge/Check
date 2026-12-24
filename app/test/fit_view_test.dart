@@ -28,9 +28,13 @@ Future<void> _loadFonts() async {
     'Inter_700': 'roboto-bold.ttf',
     'Inter_800': 'roboto-black.ttf',
   };
+  // En Linux los nombres distinguen mayúsculas (`Roboto-Regular.ttf`).
+  final files = {
+    for (final f in Directory(dir).listSync().whereType<File>()) f.uri.pathSegments.last.toLowerCase(): f,
+  };
   for (final e in map.entries) {
-    final f = File('$dir/${e.value}');
-    if (!f.existsSync()) continue;
+    final f = files[e.value];
+    if (f == null) fail('Falta la fuente ${e.value} en $dir');
     final loader = FontLoader(e.key)..addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
     await loader.load();
   }
