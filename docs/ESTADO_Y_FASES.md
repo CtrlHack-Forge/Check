@@ -173,13 +173,16 @@ día.
 | F4-02 (23) | UI/UX: la tarjeta de un evento de referencia dice «sin venta habilitada» pero su detalle ofrece «Probar compra». Unificar el mensaje. | Media | F4-01 (misma persona) | Baja | Hecho | Geraldine — Frontend |
 | F4-03 (24) | UI/UX: «No se pudo cargar el catálogo» es genérico y solo ofrece «Reintentar». Distinguir sin conexión, base caída y configuración errónea. | Media | — | Baja | Pendiente | Roger — Frontend |
 | F4-04 (25) | Flujo: los eventos terminados siguen en estado `active` («Noche de Revisión», terminó el 6/12; «Fiesta de Revisión», el 13/12). Pasan a «finalizado» solos o se avisa al administrador. *A confirmar:* cómo los muestra su panel y si ya existe un cierre automático. | Media | — | Media | Pendiente | Roger — Backend |
-| F4-05 (26) | Flujo/UX: tras «Ya pagué» el comprador ya no puede cancelar. Probablemente es intencional (el pago informado conserva el cupo), pero deja sin salida a quien se equivoca. Decidir la regla y explicarla en pantalla. *A confirmar:* si el administrador puede cancelarlo desde la app (se canceló por SQL). | Media | Decisión del propietario | Media | Pendiente | Geraldine — Backend y Frontend |
+| F4-05 (26) | Flujo/UX: tras «Ya pagué» el comprador ya no puede cancelar. Probablemente es intencional (el pago informado conserva el cupo), pero deja sin salida a quien se equivoca. Decidir la regla y explicarla en pantalla. *A confirmar:* si el administrador puede cancelarlo desde la app (se canceló por SQL). | Media | Decisión del propietario | Media | Parcial | Geraldine — Backend y Frontend |
 
 **Resultado (24/12/2026).**
 
 - **F4-01 y F4-02:** el catálogo real ya no muestra eventos ficticios. Quedan en
   `eventos.html?demo`, con fechas que se calculan desde el día actual (los afiches traen impresa la
   fecha original), y con un solo mensaje: son de demostración y no se venden.
+- **F4-05 (parcial):** la pantalla explica la regla actual (tras «Ya pagué» no se cancela desde el
+  sitio). El administrador puede rechazar el pedido desde la app y eso libera las entradas. Falta
+  decidir si la regla se mantiene.
 
 Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 

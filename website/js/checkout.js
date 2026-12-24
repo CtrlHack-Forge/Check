@@ -380,6 +380,7 @@
                     panel.append(image);
                 }
                 panel.append(el('p', 'Paga directamente al local desde tu banco y después pulsa «Ya pagué». CHECK no recibe ni mueve tu dinero.', 'checkout-demo-disclaimer'));
+                panel.append(el('p', 'Pulsa «Ya pagué» solo después de pagar: a partir de ahí no podrás cancelar el pedido desde aquí.', 'checkout-demo-disclaimer'));
                 const paid = button('Ya pagué', 'primary', () => act('declare_payment', paid));
                 paid.dataset.paid = '';
                 const cancel = button(confirming ? 'Confirmar cancelación' : 'Cancelar pedido', 'secondary', () => {
@@ -392,6 +393,7 @@
                 panel.append(paid, cancel);
             } else if (order.status === 'verifying') {
                 panel.append(el('p', 'El local está revisando su cuenta. Esta pantalla se actualiza sola; también puedes volver más tarde con tu enlace.'),
+                    el('p', 'Como ya avisaste tu pago, el pedido no se puede cancelar desde aquí y tus entradas siguen reservadas. Si te equivocaste, escribe a soporte con tu número de pedido.'),
                     button('Actualizar ahora', 'secondary', () => load(true)));
             } else if (order.status === 'approved') {
                 panel.append(el('p', 'Muestra cada QR en la puerta. Cada uno sirve para una sola persona y un solo ingreso: no lo compartas.'));

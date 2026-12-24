@@ -101,6 +101,7 @@ try {
   await press('Ya pagué');
   await sleep(800);
   report.check('«Ya pagué» pasa a verificación', (await calls('declare_payment')).length === 1 && (await text()).includes('Estamos verificando tu pago'));
+  report.check('explica que ya no se puede cancelar', (await text()).includes('no se puede cancelar desde aquí') && !(await press('Cancelar pedido')));
 
   await refresh('approved');
   body = await text();
