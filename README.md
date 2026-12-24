@@ -168,7 +168,7 @@ Detalle y las 22 decisiones aprobadas: [docs/reglas-negocio-v1.md](docs/reglas-n
 | `python supabase/tests/integration/api_security.py` | API pública anónima: tablas, funciones, Edge Functions | 9/9 |
 | `supabase/tests/24_scanner_door.sql` | Puerta como staff: ingreso, reingreso, borrador, permisos | 28/28 (23/12/2026, Postgres temporal local) |
 | `node website/tests/checkout.mjs` | Compra y demostración con backend simulado | Aprobada (24/12/2026) |
-| `node website/tests/navigation.mjs` | Sitio en navegador real | Escrita para el sitio anterior; **pendiente de adaptar** a `organizadores.html` tras traer `main` (28/11) |
+| `node website/tests/navigation.mjs` | Entrada y `organizadores.html` en navegador real | Aprobada (24/12/2026) |
 | `node website/tests/app_demo.mjs` | App demo en navegador real | 8/9: «adelante» del navegador no funciona tras retroceder |
 
 Las pruebas SQL **nunca** se ejecutan en producción; terminan en una excepción `RESULTS: …` que

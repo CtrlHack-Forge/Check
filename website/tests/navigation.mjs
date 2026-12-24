@@ -7,6 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shots = process.argv[2];
 const { server, url } = await serve(root);
 const page = await launch();
+const home = url + '/organizadores.html';
 const t = reporter();
 
 // Distancia entre el inicio de la sección y el borde inferior del encabezado fijo.
@@ -44,6 +45,9 @@ const history = async (delta) => { await page.history(delta, 500); await settle(
 try {
   await page.viewport(1366, 768);
   await page.goto(url + '/');
+  const entries = await page.eval(`[...document.querySelectorAll('.welcome-action')].map(a => a.getAttribute('href')).join()`);
+  t.check('entrada: lleva a eventos y a organizadores', entries === './eventos.html,./organizadores.html', entries);
+  await page.goto(home);
   t.check('carga en la parte superior', (await state()).y === 0);
 
   const visited = [];
@@ -66,12 +70,12 @@ try {
   t.check('avance', (await state()).hash === '#contacto' && (await aligned('contacto')).ok, JSON.stringify(await state()));
 
   for (const id of ['como-funciona', 'modulos', 'planes', 'contacto']) {
-    await open(`${url}/#${id}`);
+    await open(`${home}#${id}`);
     const a = await aligned(id);
-    t.check(`enlace directo /#${id}`, a.ok && (await state()).hash === `#${id}`, `desfase ${a.d}px`);
+    t.check(`enlace directo #${id}`, a.ok && (await state()).hash === `#${id}`, `desfase ${a.d}px`);
   }
 
-  await page.goto(url + '/');
+  await page.goto(home);
   await click('.hero-actions a[href="#como-funciona"]');
   t.check('botón del héroe «Ver cómo funciona»', (await aligned('como-funciona')).ok);
   await page.eval('scrollTo({ top: document.body.scrollHeight, behavior: "instant" })');
@@ -84,25 +88,26 @@ try {
   const trial = await page.eval(`[...document.querySelectorAll('a')].find(a => a.textContent.trim() === 'Probar gratis')?.href`);
   t.check('«Probar gratis» → registro real con contexto de prueba', /#\/registro\?origen=prueba$/.test(trial ?? ''), trial);
   t.check('animaciones presentes', await page.eval('document.querySelectorAll(".reveal").length > 0 && !!document.querySelector(".tilt-3d")'));
-  if (shots) { await page.goto(`${url}/#planes`, 3000); await page.screenshot(join(shots, 'web-planes-escritorio.png')); }
+  t.check('«Volver al inicio» apunta a la entrada', await page.eval(`document.querySelector('.organizers-back')?.getAttribute('href') === './'`));
+  if (shots) { await page.goto(`${home}#planes`, 3000); await page.screenshot(join(shots, 'web-planes-escritorio.png')); }
   console.log('-- móvil');
 
   await page.viewport(390, 844, true);
-  await page.goto(url + '/', 2000);
+  await page.goto(home, 2000);
   const overflow = await page.eval('document.documentElement.scrollWidth - innerWidth');
   t.check('móvil: sin desplazamiento horizontal', overflow <= 1, `exceso ${overflow}px`);
-  t.check('móvil: menú de secciones oculto por diseño', await page.eval('getComputedStyle(document.querySelector(".nav-links")).display === "none"'));
+  t.check('móvil: menú de secciones visible bajo el logo', await page.eval('getComputedStyle(document.querySelector(".nav-links")).display === "flex"'));
   for (const id of ['como-funciona', 'planes', 'contacto']) {
-    await open(`${url}/#${id}`);
+    await open(`${home}#${id}`);
     const a = await aligned(id);
-    t.check(`móvil: enlace directo /#${id}`, a.ok, `desfase ${a.d}px`);
+    t.check(`móvil: enlace directo #${id}`, a.ok, `desfase ${a.d}px`);
   }
-  await page.goto(url + '/');
+  await page.goto(home);
   await click('.hero-actions a[href="#como-funciona"]');
   t.check('móvil: botón del héroe', (await aligned('como-funciona')).ok);
   await history(-1);
   t.check('móvil: retroceso vuelve arriba', (await state()).y <= 2, JSON.stringify(await state()));
-  if (shots) { await page.goto(`${url}/#planes`, 3000); await page.screenshot(join(shots, 'web-planes-movil.png')); }
+  if (shots) { await page.goto(`${home}#planes`, 3000); await page.screenshot(join(shots, 'web-planes-movil.png')); }
 
   t.check('sin errores de JavaScript', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
 } finally {

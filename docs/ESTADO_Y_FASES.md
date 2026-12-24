@@ -223,7 +223,7 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
 | F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que ya no se usa (está pausado y su dominio no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. | Alta | Decisión del propietario | Baja | Pendiente | Roger — Backend |
-| F6-02 (14) | Actualizar `website/tests/navigation.mjs`, escrita para el sitio anterior, a `organizadores.html`. | Media | — | Media | Pendiente | Geraldine — Pruebas |
+| F6-02 (14) | Actualizar `website/tests/navigation.mjs`, escrita para el sitio anterior, a `organizadores.html`. | Media | — | Media | Hecho | Geraldine — Pruebas |
 | F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. | Baja | — | Media | Pendiente | Roger — Frontend |
 | F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Pendiente | Geraldine — Pruebas |
 | F6-05 (17) | Automatizar el despliegue de la demo pública (hoy se redespliega a mano). | Baja | — | Baja | Pendiente | Roger — Backend |
@@ -234,6 +234,7 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 
 **Resultado (24/12/2026).**
 
+- **F6-02:** `navigation.mjs` prueba la entrada y `organizadores.html`.
 - **F6-08:** un solo enlace accesible por tarjeta y el título ya no se repite en el detalle.
 
 ### Resumen del orden
