@@ -3,8 +3,8 @@
 Referencia para cualquier cambio futuro. Aprobadas el 27/11/2026. Si una implementación
 contradice este documento, manda este documento y el cambio debe registrarse aquí.
 
-**Estado:** `BD` = exigida en la base (CHECK-DEV) · `App` = interfaz implementada ·
-`Pendiente` = ver la columna de notas. Nada está desplegado en producción todavía.
+**Estado:** `BD` = exigida en la base · `App` = interfaz implementada ·
+`Pendiente` = ver la columna de notas. Las migraciones 01–23 están aplicadas en producción.
 
 ## Decisiones aprobadas (22)
 
@@ -22,7 +22,7 @@ contradice este documento, manda este documento y el cambio debe registrarse aqu
 | 10 | Los QR emitidos en borrador **solo permiten ingresar con el evento activo** y no se consumen antes | `validate_qr`, `confirm_checkin` (17) | BD + App |
 | 11 | Contraseñas de **mínimo 8** caracteres, frases permitidas, sin caducidad | App y Edge Functions; mínimo en Supabase Auth | App. **Configurar el mínimo en el panel.** Protección de contraseñas filtradas: requiere plan Pro |
 | 12 | **MFA TOTP** obligatorio para administradores y superadministradores, **condicionado a OTP validado** | `private.mfa_ok` + políticas restrictivas | BD + App, apagado hasta validar el OTP |
-| 13 | Recuperación del administrador **solo por el superadministrador**, auditada y con revocación de sesiones | `superadmin_authorize_mfa_reset`, `mfa-reset` | BD + App (migración 21 aplicada en dev) |
+| 13 | Recuperación del administrador **solo por el superadministrador**, auditada y con revocación de sesiones | `superadmin_authorize_mfa_reset`, `mfa-reset` | BD + App (migración 21) |
 | 14 | Recuperación del superadministrador **manual por el propietario** del proyecto Supabase | `docs/super-admin.md` | Documentado |
 | 15 | La emisión manual exige **categoría** y descuenta cupo | `create_ticket` + triggers (18) | BD + App |
 | 16 | Un precio nuevo aplica **solo a pedidos nuevos**; cambios auditados | `order_lines.unit_price`, `tickets.unit_price`, `ticket_type_log` | BD |
@@ -31,7 +31,7 @@ contradice este documento, manda este documento y el cambio debe registrarse aqu
 | 19 | Solo se elimina una categoría **sin historial** | `private.guard_ticket_type_delete` | BD + App |
 | 20 | Retención de 15 minutos controlada por el servidor, sin pausas | `orders.expires_at` | BD |
 | 21 | Los planes se activan por **aprobación manual** del superadministrador | `venue_subscriptions` | BD + App. Sin precios ni duraciones inventados |
-| 22 | Entorno temporal gratuito de Supabase, eliminado al final **previa confirmación** | `CHECK-DEV` | Creado. Ver `docs/despliegue.md` |
+| 22 | Entorno temporal gratuito de Supabase, eliminado al final **previa confirmación** | `CHECK-DEV` | Sin uso desde el 23/12/2026; solo se trabaja con la base real. Eliminación pendiente: ver `docs/despliegue.md` |
 
 ## Reglas V1 que se conservan
 

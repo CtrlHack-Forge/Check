@@ -1,7 +1,8 @@
 # Configuración de Supabase Auth (panel)
 
 Estos ajustes **no se pueden aplicar con migraciones**: se hacen en el panel de cada proyecto.
-Aplícalos primero en `CHECK-DEV` y, tras validarlos, en producción.
+Se aplican directamente en producción (`CHECK-DEV` ya no se usa): anota el valor anterior de cada
+ajuste para poder revertirlo.
 
 ## 1. Código OTP en el registro
 
@@ -26,7 +27,7 @@ Aplícalos primero en `CHECK-DEV` y, tras validarlos, en producción.
 
 Según la documentación de Supabase, el servicio de correo incluido **solo entrega a direcciones
 del equipo del proyecto**, con un límite muy bajo por hora, y no es para producción. Para pruebas
-en `CHECK-DEV` usa tu propio correo de miembro del equipo.
+usa tu propio correo de miembro del equipo.
 
 Para usuarios reales hay que configurar **SMTP propio** (Authentication → SMTP Settings). Opciones
 con nivel gratuito a evaluar (verifica sus condiciones vigentes; ninguna se contrató): Resend,
@@ -53,10 +54,9 @@ update public.platform_settings set mfa_required = true where id;
 1. Google Cloud Console → *APIs & Services → Credentials → Create credentials → OAuth client ID*,
    tipo **Web application**. Configura la pantalla de consentimiento (en pruebas, añade los
    correos como *Test users*).
-2. **Authorized redirect URI** (una por proyecto):
-   - Desarrollo: `https://xcvmdtaxymuvudppmqjs.supabase.co/auth/v1/callback`
-   - Producción: `https://lvejfwatzdqpzftjraut.supabase.co/auth/v1/callback`
-3. **Authorized JavaScript origins:** `http://localhost:3000` (desarrollo) y
+2. **Authorized redirect URI:**
+   `https://lvejfwatzdqpzftjraut.supabase.co/auth/v1/callback`
+3. **Authorized JavaScript origins:** `http://localhost:3000` (pruebas en local) y
    `https://check-demo-three.vercel.app` (app real actual).
 4. Supabase → Authentication → Providers → **Google**: pega el *Client ID* y el *Client Secret*
    (el secreto solo va aquí, nunca en el repositorio).
@@ -65,7 +65,8 @@ update public.platform_settings set mfa_required = true where id;
 
 ### Validación manual (requiere a una persona)
 
-Con `flutter run -d chrome --web-port 3000 --dart-define-from-file=env/dev.json`:
+Con `flutter run -d chrome --web-port 3000` (usa la base real: entra solo con cuentas de prueba
+propias):
 
 | Caso | Acción | Resultado esperado |
 |---|---|---|
