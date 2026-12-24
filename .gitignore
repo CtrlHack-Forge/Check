@@ -13,5 +13,9 @@ website/.cache/
 app/env/dev.json
 website/config.local.json
 
-# Pruebas SQL locales
+# Herramientas y archivos locales (no forman parte del proyecto)
+.claude/
+/scripts/
+/check_*.csv
+app/resultado_pruebas.txt
 supabase/tests/local/node_modules/
