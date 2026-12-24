@@ -132,6 +132,8 @@ try {
   await page.goto(`${url}/eventos.html`);
   report.check('el catálogo real no muestra eventos ficticios',
     await page.eval('document.querySelectorAll(".catalog-card").length === 1 && !document.body.innerText.includes("Tusuy")'));
+  report.check('un solo enlace accesible por tarjeta', await page.eval(`[...document.querySelectorAll('.catalog-card a')]
+    .filter(a => a.getAttribute('aria-hidden') !== 'true' && a.tabIndex >= 0).length === 1`));
   await page.goto(`${url}/eventos.html?evento=referencia-tusuy`);
   report.check('sin ?demo el evento ficticio no existe', await page.eval('document.body.innerText.includes("ya no está disponible")'));
 

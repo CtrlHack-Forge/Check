@@ -114,14 +114,16 @@
                 card.append(image);
             } else {
                 const coverLink = link('', detailLink, 'catalog-cover-link');
-                coverLink.setAttribute('aria-label', 'Ver detalles de ' + event.name);
+                // Mismo destino que «Ver detalles»: se oculta a lectores y teclado.
+                coverLink.setAttribute('aria-hidden', 'true');
+                coverLink.tabIndex = -1;
                 coverLink.append(image);
                 card.append(coverLink);
             }
-        } else if (event.reference || detail) {
+        } else if (detail) {
             const cover = element('div', '', 'catalog-poster');
             cover.setAttribute('aria-hidden', 'true');
-            cover.append(element('span', event.category || 'CHECK EVENTOS'), element('strong', event.name));
+            cover.append(element('span', event.category || 'CHECK EVENTOS'));
             card.append(cover);
         }
         if (detail) card.append(copy);
@@ -175,7 +177,9 @@
             }
             copy.append(purchase);
         } else {
-            copy.append(link('Ver detalles', detailLink, 'catalog-action catalog-action-secondary'));
+            const more = link('Ver detalles', detailLink, 'catalog-action catalog-action-secondary');
+            more.setAttribute('aria-label', 'Ver detalles de ' + event.name);
+            copy.append(more);
         }
         return card;
     }
