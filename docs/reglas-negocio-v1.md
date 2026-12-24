@@ -47,7 +47,7 @@ opcional · solo personal autorizado registra ingresos · sin reingreso.
 La app abre directamente en el registro, con acceso a «Inicia sesión»; se retiraron los
 selectores de comprador/local y de web/móvil (sustituye al requisito anterior de elegir tipo de
 usuario). Los compradores entran desde el sitio web. Los eventos de referencia del sitio se
-conservan como simulación.
+muestran solo en la demostración (`eventos.html?demo`); cambiado el 24/12/2026.
 
 ## Corte de las 10:00 (definido el 28/11/2026)
 

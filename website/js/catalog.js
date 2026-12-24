@@ -3,7 +3,11 @@
     const localDay = new Intl.DateTimeFormat('sv-SE', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
     const localDate = new Intl.DateTimeFormat('es-BO', { timeZone, dateStyle: 'long', timeStyle: 'short' });
     const price = new Intl.NumberFormat('es-BO', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-    const eventId = new URLSearchParams(location.search).get('evento');
+    const params = new URLSearchParams(location.search);
+    const eventId = params.get('evento');
+    // Demostración (`eventos.html?demo`): solo eventos ficticios y sin tocar la base.
+    const demo = params.has('demo');
+    const catalogUrl = demo ? './eventos.html?demo' : './eventos.html';
     const state = document.getElementById('catalog-state');
     const results = document.getElementById('catalog-results');
     const retry = document.getElementById('catalog-retry');
@@ -15,8 +19,9 @@
     const orders = element('section', '', 'catalog-orders');
     orders.setAttribute('aria-label', 'Mis pedidos');
 
-    // Reference listings provided for the visual review. Checkout uses public_events only.
-    const references = [
+    // Cartelera ficticia de la demostración. Las fechas se calculan desde hoy para que no venzan.
+    const demoDay = offset => localDay.format(new Date(Date.now() + (14 + offset) * 864e5));
+    const references = !demo ? [] : [
         ['tusuy', 'Tusuy - Bolivia', '27T19:00', 'Tusuy, La Paz', 'Espectáculo'],
         ['fine-line', 'Fine Line Experience', '27T20:00', 'Espacio INNI, La Paz', 'Música'],
         ['vive-bolivia', 'Vive Bolivia', '27T22:00', 'Peña Jamuy, La Paz', 'Música'],
@@ -31,10 +36,10 @@
         ['wasqueadores', 'Los Wasqueadores', '29T19:00', 'Teatro Modesta Sanjinés, La Paz', 'Teatro'],
         ['jose-jose', 'José José Sinfónico (Oruro)', '29T19:00', 'Super Multiteatro de Oruro', 'Concierto']
     ].map(([id, name, date, venue_name, category]) => ({
-        id: 'referencia-' + id, name, startsAt: new Date('2026-11-' + date + ':00-04:00'),
+        id: 'referencia-' + id, name,
+        startsAt: new Date(demoDay(Number(date.slice(0, 2)) - 27) + date.slice(2) + ':00-04:00'),
         endsAt: null, venue_name, category, types: [], reference: true, cover_url: './assets/eventos/' + id + '.jpg'
     }));
-
 
     function element(tag, text, className) {
         const node = document.createElement(tag);
@@ -99,7 +104,7 @@
     function renderCard(event, detail = false) {
         const card = element('article', '', detail ? 'catalog-card catalog-detail' : 'catalog-card');
         const copy = detail ? element('div', '', 'catalog-detail-copy') : card;
-        const detailLink = '?evento=' + encodeURIComponent(event.id);
+        const detailLink = (demo ? '?demo&evento=' : '?evento=') + encodeURIComponent(event.id);
         if (event.reference || (typeof event.cover_url === 'string' && /^https:\/\//i.test(event.cover_url))) {
             const image = element('img');
             image.src = event.cover_url;
@@ -133,7 +138,7 @@
             const from = Math.min(...prices);
             copy.append(element('strong', from === 0 ? amount(from) : 'Desde ' + amount(from)));
         }
-        copy.append(element('p', event.reference ? 'Evento de referencia' : available(event.types)));
+        copy.append(element('p', event.reference ? 'Evento de demostración' : available(event.types)));
         if (detail) {
             if (event.id === 'referencia-jose-jose') copy.append(element('p', 'Apertura de puertas · 18:30'));
             if (event.description) copy.append(element('p', event.description, 'catalog-description'));
@@ -147,7 +152,7 @@
             const schedule = element('label', 'Función');
             const select = element('select');
             const performances = [event.startsAt];
-            if (event.id === 'referencia-your-name') performances.push(new Date('2026-11-28T19:00:00-04:00'));
+            if (event.id === 'referencia-your-name') performances.push(new Date(localDay.format(event.startsAt) + 'T19:00:00-04:00'));
             for (const date of performances) select.add(new Option(localDate.format(date), date.toISOString()));
             schedule.append(select);
             purchase.append(schedule);
@@ -178,7 +183,7 @@
     function render() {
         results.replaceChildren();
         if (eventId !== null) {
-            const event = events.find(item => item.id === eventId) ?? references.find(item => item.id === eventId);
+            const event = events.find(item => item.id === eventId);
             state.textContent = event ? '' : 'Este evento ya no está disponible en el catálogo público.';
             if (event) {
                 document.title = event.name + ' | CHECK';
@@ -193,17 +198,6 @@
             ? visible.length + (visible.length === 1 ? ' evento' : ' eventos')
             : events.length ? 'No hay eventos para estos filtros.' : 'Todavía no hay eventos públicos. Vuelve pronto.';
         results.append(...visible.map(event => renderCard(event)));
-        if (when.value === 'upcoming' && !category.value) {
-            const gallery = element('section', '', 'catalog-references');
-            gallery.append(
-                element('h2', 'Eventos de referencia'),
-                element('p', 'Cartelera de las capturas. Estos eventos no tienen venta habilitada en CHECK.')
-            );
-            const grid = element('div', '', 'catalog-grid');
-            grid.append(...references.map(event => renderCard(event)));
-            gallery.append(grid);
-            results.append(gallery);
-        }
     }
 
     async function renderOrders() {
@@ -236,7 +230,20 @@
         orders.replaceChildren(element('h2', 'Mis pedidos'), list, form);
     }
 
+    function fillCategories() {
+        const categories = [...new Set(events.map(event => event.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+        category.length = 1;
+        for (const value of categories) category.add(new Option(value, value));
+        document.getElementById('category-filter').hidden = categories.length === 0;
+    }
+
     async function load(silent) {
+        if (demo) {
+            events = references;
+            if (eventId === null) fillCategories();
+            render();
+            return;
+        }
         if (!silent) {
             state.textContent = 'Cargando eventos…';
             results.replaceChildren();
@@ -264,12 +271,7 @@
                     category: typeof event.category === 'string' ? event.category.trim() : '',
                     types: Array.isArray(event.types) ? event.types.filter(type => type && typeof type.name === 'string') : []
                 }));
-            if (eventId === null) {
-                const categories = [...new Set(events.map(event => event.category).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-                category.length = 1;
-                for (const value of categories) category.add(new Option(value, value));
-                document.getElementById('category-filter').hidden = categories.length === 0;
-            }
+            if (eventId === null) fillCategories();
             render();
         } catch {
             if (silent) return;
@@ -279,7 +281,10 @@
     }
 
     if (eventId !== null) {
-        document.getElementById('catalog-intro').replaceChildren(link('← Volver a los eventos', './eventos.html', 'catalog-action catalog-action-secondary'));
+        document.getElementById('catalog-intro').replaceChildren(link('← Volver a los eventos', catalogUrl, 'catalog-action catalog-action-secondary'));
+    }
+    if (demo) {
+        state.before(element('p', 'Demostración: estos eventos son ficticios y no se venden. «Probar compra» solo simula el proceso.', 'catalog-purchase-note'));
     }
     when.addEventListener('change', render);
     category.addEventListener('change', render);
@@ -287,7 +292,7 @@
     document.addEventListener('check:catalog-refresh', () => load(true));
     window.checkConfig.then(value => {
         if (value.dev) document.body.append(element('p', 'DEV', 'catalog-dev'));
-        if (!value.canBuy) return;
+        if (demo || !value.canBuy) return;
         results.after(orders);
         document.addEventListener('check:orders-changed', renderOrders);
         renderOrders();

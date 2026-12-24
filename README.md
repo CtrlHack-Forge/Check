@@ -115,8 +115,8 @@ Interruptores de despliegue en `platform_settings` (apagados por defecto): `comm
   ven los datos de pago del local, avisan «Ya pagué» y reciben sus QR. Cada pedido tiene un enlace
   privado (`eventos.html#pedido=<id>.<token>`) y queda en «Mis pedidos» de ese navegador. Las reglas
   se validan en la base (`create_order`, `get_order`, `declare_payment`, `cancel_order`). La app
-  conserva su pantalla `/comprar`, que el sitio ya no enlaza. Los «eventos de referencia» son una
-  simulación.
+  conserva su pantalla `/comprar`, que el sitio ya no enlaza. Los eventos ficticios solo aparecen en
+  `eventos.html?demo`, con compra simulada.
 - **Sitio en local:** copia `website/config.local.example.json` a `website/config.local.json`
   (no se versiona) con la URL y la clave publicable de un proyecto de Supabase. Sin ese archivo,
   en local se lee el catálogo real y la compra queda desactivada. Prueba sin base:
@@ -167,6 +167,7 @@ Detalle y las 22 decisiones aprobadas: [docs/reglas-negocio-v1.md](docs/reglas-n
 | `python supabase/tests/integration/concurrency_orders.py` | Concurrencia real por HTTP | 5/5 |
 | `python supabase/tests/integration/api_security.py` | API pública anónima: tablas, funciones, Edge Functions | 9/9 |
 | `supabase/tests/24_scanner_door.sql` | Puerta como staff: ingreso, reingreso, borrador, permisos | 28/28 (23/12/2026, Postgres temporal local) |
+| `node website/tests/checkout.mjs` | Compra y demostración con backend simulado | Aprobada (24/12/2026) |
 | `node website/tests/navigation.mjs` | Sitio en navegador real | Escrita para el sitio anterior; **pendiente de adaptar** a `organizadores.html` tras traer `main` (28/11) |
 | `node website/tests/app_demo.mjs` | App demo en navegador real | 8/9: «adelante» del navegador no funciona tras retroceder |
 

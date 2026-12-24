@@ -128,10 +128,24 @@ try {
   report.check('en local sin configuración no permite comprar',
     (await page.eval('document.body.innerText.includes("Compra desactivada")')) && !(await press('Comprar entradas')));
 
+  await page.goto(`${url}/eventos.html`);
+  report.check('el catálogo real no muestra eventos ficticios',
+    await page.eval('document.querySelectorAll(".catalog-card").length === 1 && !document.body.innerText.includes("Tusuy")'));
   await page.goto(`${url}/eventos.html?evento=referencia-tusuy`);
+  report.check('sin ?demo el evento ficticio no existe', await page.eval('document.body.innerText.includes("ya no está disponible")'));
+
+  await page.goto(`${url}/eventos.html?demo`);
+  report.check('la demostración se anuncia y no consulta la base',
+    (await page.eval('document.body.innerText.includes("son ficticios")')) && (await page.eval('window.calls.length')) === 0);
+  report.check('la demostración siempre tiene fechas futuras', await page.eval(`(() => {
+    const times = [...document.querySelectorAll('.catalog-card time')];
+    return times.length === 13 && times.every(t => Date.parse(t.dateTime) > Date.now()); })()`));
+  report.check('los enlaces conservan ?demo', await page.eval('[...document.querySelectorAll(".catalog-card a")].every(a => a.search.startsWith("?demo&"))'));
+
+  await page.goto(`${url}/eventos.html?demo&evento=referencia-tusuy`);
   await press('Probar compra');
   await sleep(300);
-  report.check('la simulación de referencia sigue funcionando', await page.eval('!!document.querySelector("dialog.checkout-demo[open] select[name=type]")'));
+  report.check('la compra de demostración funciona', await page.eval('!!document.querySelector("dialog.checkout-demo[open] select[name=type]")'));
   report.check('sin errores de JavaScript', page.errors.length === 0, page.errors.join(' | '));
 } finally {
   page.close();

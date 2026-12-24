@@ -169,11 +169,19 @@ día.
 
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
-| F4-01 (22) | UI/UX: el catálogo muestra a la vez «Todavía no hay eventos públicos» y 12 «eventos de referencia» con fechas del 27 al 29/11/2026, ya pasadas, bajo «Cartelera de las capturas». Retirarlos, actualizar fechas o dejarlos solo en la demo. | Alta | Decisión del propietario | Baja | Pendiente | Geraldine — Frontend |
-| F4-02 (23) | UI/UX: la tarjeta de un evento de referencia dice «sin venta habilitada» pero su detalle ofrece «Probar compra». Unificar el mensaje. | Media | F4-01 (misma persona) | Baja | Pendiente | Geraldine — Frontend |
+| F4-01 (22) | UI/UX: el catálogo muestra a la vez «Todavía no hay eventos públicos» y 12 «eventos de referencia» con fechas del 27 al 29/11/2026, ya pasadas, bajo «Cartelera de las capturas». Retirarlos, actualizar fechas o dejarlos solo en la demo. | Alta | Decisión del propietario | Baja | Hecho | Geraldine — Frontend |
+| F4-02 (23) | UI/UX: la tarjeta de un evento de referencia dice «sin venta habilitada» pero su detalle ofrece «Probar compra». Unificar el mensaje. | Media | F4-01 (misma persona) | Baja | Hecho | Geraldine — Frontend |
 | F4-03 (24) | UI/UX: «No se pudo cargar el catálogo» es genérico y solo ofrece «Reintentar». Distinguir sin conexión, base caída y configuración errónea. | Media | — | Baja | Pendiente | Roger — Frontend |
 | F4-04 (25) | Flujo: los eventos terminados siguen en estado `active` («Noche de Revisión», terminó el 6/12; «Fiesta de Revisión», el 13/12). Pasan a «finalizado» solos o se avisa al administrador. *A confirmar:* cómo los muestra su panel y si ya existe un cierre automático. | Media | — | Media | Pendiente | Roger — Backend |
 | F4-05 (26) | Flujo/UX: tras «Ya pagué» el comprador ya no puede cancelar. Probablemente es intencional (el pago informado conserva el cupo), pero deja sin salida a quien se equivoca. Decidir la regla y explicarla en pantalla. *A confirmar:* si el administrador puede cancelarlo desde la app (se canceló por SQL). | Media | Decisión del propietario | Media | Pendiente | Geraldine — Backend y Frontend |
+
+**Resultado (24/12/2026).**
+
+- **F4-01 y F4-02:** el catálogo real ya no muestra eventos ficticios. Quedan en
+  `eventos.html?demo`, con fechas que se calculan desde el día actual (los afiches traen impresa la
+  fecha original), y con un solo mensaje: son de demostración y no se venden.
+
+Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 
 ### Fase 5 — Funcionalidad de operación
 
@@ -260,6 +268,8 @@ a la otra.
 
 ## 5. Decisiones que dependen del propietario
 
+**Ya decidido (24/12/2026):** los eventos de referencia del sitio quedan solo en la demostración.
+
 **Ya decidido (23/12/2026):** `CHECK-DEV` no se usa; solo se trabaja con la base real
 (`lvejfwatzdqpzftjraut`), que no se modifica sin autorización. Falta decidir cuándo se elimina el
 proyecto pausado (F6-09).
@@ -268,7 +278,5 @@ proyecto pausado (F6-09).
 - Si el offline entra en alcance o queda fuera (F5-05).
 - Qué proveedor de correo usar para los avisos (F5-01).
 - Si el comprador debe poder cancelar tras «Ya pagué» (F4-05).
-- Qué hacer con los «eventos de referencia» del sitio: retirarlos, actualizar sus fechas o dejarlos
-  solo en la demo (F4-01 y F4-02).
 - A qué base apuntar la configuración local (F6-01) y si se elimina `/comprar` (F6-06).
 - Cuándo y si se elimina `CHECK-DEV` (F6-09).
