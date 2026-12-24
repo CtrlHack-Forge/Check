@@ -5,7 +5,8 @@ persona propietaria.
 
 ## 0. Antes de empezar
 
-- [ ] Completar en `CHECK-DEV` las validaciones manuales (OTP real, MFA real, Google).
+- [ ] Completar las validaciones manuales (OTP real, MFA real, Google): F1-01, F3-02 y F3-04 de
+      [ESTADO_Y_FASES.md](ESTADO_Y_FASES.md). `CHECK-DEV` ya no se usa.
 - [ ] **Respaldo:** el plan gratuito no ofrece copias descargables automáticas. Exporta con
       `pg_dump` (cadena de conexión del panel) el esquema y los datos de `public` y `auth`, y
       guarda el archivo fuera del repositorio. Comprueba que se puede leer.
@@ -80,8 +81,8 @@ join public.ticket_types t on t.event_id = e.id group by e.id having sum(t.capac
 
 ## 6. Eliminar CHECK-DEV
 
-Solo cuando: el proyecto haya terminado, las migraciones estén validadas y desplegadas en
-producción, y no quede información única en dev.
+`CHECK-DEV` ya no se usa (23/12/2026). Antes de eliminarlo, comprobar que no quede información
+única en él.
 
 1. Confirmar el identificador: **`xcvmdtaxymuvudppmqjs`**, nombre `CHECK-DEV`, creado el
    27/11/2026. **No** es `lvejfwatzdqpzftjraut` (`check`, producción).

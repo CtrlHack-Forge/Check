@@ -109,8 +109,8 @@ dependencias usan los IDs de esta sección.
   bloqueante principal del producto. El pendiente 1 se divide en tres partes para repartirlo.
 - **Antes de empezar:** F1-01 terminada, para tener QR comprados y válidos con los que probar; elegir
   el paquete de lectura de QR de Flutter para web y móvil (decisión técnica pendiente). Las pruebas
-  SQL no se corren en producción: F2-01a necesita un proyecto de desarrollo, y `CHECK-DEV` está
-  pausado (ver F6-01 y F6-09).
+  SQL no se corren en producción y `CHECK-DEV` ya no se usa: se ejecutan en un Postgres temporal
+  local.
 - **En paralelo:** Geraldine hace F2-01a (base de datos) y Roger hace F2-01b y F2-01c (app), sin
   tocar los mismos archivos. También la Fase 3 y las tareas de la Fase 4.
 - **Resultado:** un staff escanea con cámara real un QR comprado, el reingreso se rechaza, y
@@ -120,9 +120,21 @@ dependencias usan los IDs de esta sección.
 
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
-| F2-01a (1) | Backend del escáner: confirmar o ajustar en la base la validación en línea que usará el lector (un QR por persona, sin reingreso, en borrador no se admite) y cubrirla con pruebas SQL de reingreso y de borrador. | Alta | F1-01 | Media | Pendiente | Geraldine — Backend y pruebas SQL |
+| F2-01a (1) | Backend del escáner: confirmar o ajustar en la base la validación en línea que usará el lector (un QR por persona, sin reingreso, en borrador no se admite) y cubrirla con pruebas SQL de reingreso y de borrador. | Alta | F1-01 | Media | Hecho | Geraldine — Backend y pruebas SQL |
 | F2-01b (1) | Frontend del escáner: lector de QR por cámara en la app (web y móvil) conectado a la validación existente. Apagar `SCAN_SIMULATION` en la app real y mantenerlo en la demo. No vender eventos reales sin esto. | Alta | F1-01 | Alta | Pendiente | Roger — Frontend |
 | F2-01c (1) | Pruebas del escáner en la app: pruebas de widgets y unitarias del lector (con dobles) y del rechazo del reingreso en pantalla; prueba manual con cámara real. | Alta | F2-01b (misma persona) | Media | Pendiente | Roger — Pruebas |
+
+**Resultado de F2-01a (23/12/2026).** No hizo falta cambiar la base: `validate_qr` y
+`confirm_checkin` ya rechazan el reingreso y no admiten eventos en borrador, y en producción son
+iguales a las del repositorio. Se agregó `supabase/tests/24_scanner_door.sql` (28/28, como staff).
+Se ejecutó en un Postgres temporal local con Supabase simulado, no en un proyecto de Supabase; no
+cubre dos lectores escaneando el mismo QR a la vez.
+
+Para F2-01b: el QR contiene el token tal cual (64 caracteres hexadecimales). `validate_qr` responde
+`valid`, `already_used`, `pending_payment`, `cancelled`, `wrong_event`, `invalid` o
+`event_inactive`; la app hoy muestra igual `pending_payment`, `cancelled`, `wrong_event` e
+`invalid`. La base no limita el ingreso por fecha: con el evento activo, un QR se admite cualquier
+día.
 
 ### Fase 3 — Seguridad e interruptores
 
@@ -199,7 +211,7 @@ dependencias usan los IDs de esta sección.
 
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
-| F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que está pausado (su dominio ya no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. | Alta | Decisión del propietario | Baja | Pendiente | Roger — Backend |
+| F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que ya no se usa (está pausado y su dominio no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. | Alta | Decisión del propietario | Baja | Pendiente | Roger — Backend |
 | F6-02 (14) | Actualizar `website/tests/navigation.mjs`, escrita para el sitio anterior, a `organizadores.html`. | Media | — | Media | Pendiente | Geraldine — Pruebas |
 | F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. | Baja | — | Media | Pendiente | Roger — Frontend |
 | F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Pendiente | Geraldine — Pruebas |
@@ -245,10 +257,12 @@ a la otra.
 - **F6-09 (Roger):** depende de que las tareas de Geraldine en la Fase 6 estén cerradas.
 - **F5-04 (Geraldine):** reutiliza las pantallas de staff que Roger toca en F2-01b (fase anterior,
   no dentro de la misma fase).
-- **F2-01a (Geraldine):** sus pruebas SQL necesitan un proyecto de desarrollo; `CHECK-DEV` está
-  pausado y su estado se decide en F6-01 y F6-09 (de Roger).
 
 ## 5. Decisiones que dependen del propietario
+
+**Ya decidido (23/12/2026):** `CHECK-DEV` no se usa; solo se trabaja con la base real
+(`lvejfwatzdqpzftjraut`), que no se modifica sin autorización. Falta decidir cuándo se elimina el
+proyecto pausado (F6-09).
 
 - Orden entre las fases 2 y 3 si hay prisa por un primer evento.
 - Si el offline entra en alcance o queda fuera (F5-05).
