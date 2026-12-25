@@ -36,7 +36,7 @@ void main() {
     expect(find.text('¿Cómo quieres acceder?'), findsNothing);
   });
 
-  testWidgets('«Comprar en CHECK» abre directamente ese evento', skip: demoOnly != null, (tester) async {
+  testWidgets('en la demo, /comprar abre directamente ese evento', skip: demoOnly != null, (tester) async {
     GoogleFonts.config.allowRuntimeFetching = false;
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;

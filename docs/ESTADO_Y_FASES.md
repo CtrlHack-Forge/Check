@@ -227,7 +227,7 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 | F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. | Baja | — | Media | Pendiente | Roger — Frontend |
 | F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Parcial | Geraldine — Pruebas |
 | F6-05 (17) | Automatizar el despliegue de la demo pública (hoy se redespliega a mano). | Baja | — | Baja | Pendiente | Roger — Backend |
-| F6-06 (18) | La pantalla `/comprar` de la app sigue sin enlace. Preguntar antes de eliminarla. | Baja | Decisión del propietario | Baja | Pendiente | Geraldine — Frontend |
+| F6-06 (18) | La pantalla `/comprar` de la app seguía sin enlace. Decidido el 25/12/2026: no se elimina; redirige a `eventos.html` del sitio (conserva el evento) y solo la demo mantiene la compra simulada. | Baja | — | Baja | Hecho | Geraldine — Frontend |
 | F6-07 (19) | Archivos sin versionar en la raíz: `.claude/`, `scripts/`, 3 CSV y `app/resultado_pruebas.txt` (log sin valor). Decidir si se versionan o se ignoran. | Baja | — | Baja | Hecho | Geraldine — Repositorio |
 | F6-08 (27) | Accesibilidad: dos enlaces «Ver detalles» por tarjeta (uno con nombre accesible y otro genérico) y título del evento repetido en el detalle. | Baja | — | Baja | Hecho | Geraldine — Frontend |
 | F6-09 (20) | Eliminar `CHECK-DEV` (`xcvmdtaxymuvudppmqjs`, hoy pausado). **Solo con confirmación expresa** del propietario; no es `lvejfwatzdqpzftjraut` (producción). Borrar también `app/env/dev.json` local. | Baja | F6-01 (misma persona); todo lo anterior estable (incluye tareas de Geraldine) | Baja | Pendiente | Roger — Backend |
@@ -280,6 +280,8 @@ a la otra.
 
 ## 5. Decisiones que dependen del propietario
 
+**Ya decidido (25/12/2026):** la compra es solo en el sitio; `/comprar` de la app redirige allí (F6-06).
+
 **Ya decidido (24/12/2026):** los eventos de referencia del sitio quedan solo en la demostración.
 
 **Ya decidido (23/12/2026):** `CHECK-DEV` no se usa; solo se trabaja con la base real
@@ -290,5 +292,5 @@ proyecto pausado (F6-09).
 - Si el offline entra en alcance o queda fuera (F5-05).
 - Qué proveedor de correo usar para los avisos (F5-01).
 - Si el comprador debe poder cancelar tras «Ya pagué» (F4-05).
-- A qué base apuntar la configuración local (F6-01) y si se elimina `/comprar` (F6-06).
+- A qué base apuntar la configuración local (F6-01).
 - Cuándo y si se elimina `CHECK-DEV` (F6-09).

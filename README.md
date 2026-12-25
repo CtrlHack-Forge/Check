@@ -114,8 +114,9 @@ Interruptores de despliegue en `platform_settings` (apagados por defecto): `comm
 - **Compradores:** compran en el sitio (`eventos.html`), sin cuenta: eligen categorías, reservan,
   ven los datos de pago del local, avisan «Ya pagué» y reciben sus QR. Cada pedido tiene un enlace
   privado (`eventos.html#pedido=<id>.<token>`) y queda en «Mis pedidos» de ese navegador. Las reglas
-  se validan en la base (`create_order`, `get_order`, `declare_payment`, `cancel_order`). La app
-  conserva su pantalla `/comprar`, que el sitio ya no enlaza. Los eventos ficticios solo aparecen en
+  se validan en la base (`create_order`, `get_order`, `declare_payment`, `cancel_order`). En la app,
+  `/comprar` redirige a `eventos.html` y conserva `?evento=<id>`; solo la demo mantiene ahí la compra
+  simulada. El sitio de destino se cambia con `--dart-define=SITE_URL=...`. Los eventos ficticios solo aparecen en
   `eventos.html?demo`, con compra simulada.
 - **Sitio en local:** copia `website/config.local.example.json` a `website/config.local.json`
   (no se versiona) con la URL y la clave publicable de un proyecto de Supabase. Sin ese archivo,

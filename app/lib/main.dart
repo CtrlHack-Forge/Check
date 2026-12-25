@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/demo_mode.dart';
+import 'config/site_config.dart';
 import 'config/supabase_config.dart';
 import 'screens/admin_tickets_screen.dart';
+import 'screens/buyer_redirect_screen.dart';
 import 'staff/staff_panel.dart';
 import 'widgets/role_guard.dart';
 import 'screens/coming_soon_screen.dart';
@@ -26,10 +28,15 @@ import 'services/errors.dart';
 import 'services/superadmin_service.dart' show PlatformStatus;
 import 'widgets/maintenance_gate.dart';
 import 'theme/app_theme.dart';
+import 'utils/open_site.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final binding = WidgetsFlutterBinding.ensureInitialized();
   if (!kDemo) {
+    // Antes de arrancar la app: si no, Flutter añade su propia entrada al historial
+    // y «atrás» desde el sitio llevaría al comprador al registro.
+    final site = buyerRedirectFor(binding.platformDispatcher.defaultRouteName);
+    if (site != null && openSite(site)) return;
     final problem = SupabaseConfig.problem();
     if (problem != null) throw StateError(problem); // nunca pruebas sobre producción por error
     await Supabase.initialize(
@@ -43,6 +50,11 @@ Future<void> main() async {
 
 final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<ScaffoldMessengerState> _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+/// `/comprar`: la compra real está solo en el sitio; la demo conserva la simulada.
+@visibleForTesting
+Widget buyerEntry(String? eventId, {bool demo = kDemo}) =>
+    demo ? BuyerHome(initialEventId: eventId) : BuyerRedirectScreen(eventId: eventId);
 
 class CheckApp extends StatefulWidget {
   const CheckApp({super.key});
@@ -150,10 +162,10 @@ class _CheckAppState extends State<CheckApp> {
   }
 
   Map<String, WidgetBuilder> get _routes => {
-        // Públicas. Los compradores llegan desde el sitio web a «/comprar».
+        // Públicas. «/comprar» lleva al sitio web (ver [buyerEntry]).
         '/login': (_) => const LoginScreen(),
         '/registro': (_) => const RegisterScreen(),
-        '/comprar': (_) => const BuyerHome(),
+        '/comprar': (_) => buyerEntry(null),
         // Direcciones antiguas (selectores ya retirados): siguen funcionando.
         '/bienvenida': (_) => const RegisterScreen(),
         '/acceso-locales': (_) => const LoginScreen(),
@@ -179,12 +191,12 @@ class _CheckAppState extends State<CheckApp> {
       };
 
   /// Rutas con parámetros: `/registro?origen=prueba|demo` conserva el contexto del
-  /// botón de origen y `/comprar?evento=<id>` abre directamente ese evento.
+  /// botón de origen y `/comprar?evento=<id>` conserva ese evento.
   Route<void>? _onGenerateRoute(RouteSettings settings) {
     final uri = Uri.tryParse(settings.name ?? '');
     final Widget? screen = switch (uri?.path) {
       '/registro' => RegisterScreen(origin: uri!.queryParameters['origen']),
-      '/comprar' => BuyerHome(initialEventId: uri!.queryParameters['evento']),
+      '/comprar' => buyerEntry(uri!.queryParameters['evento']),
       _ => null,
     };
     return screen == null ? null : MaterialPageRoute<void>(settings: settings, builder: (_) => screen);
