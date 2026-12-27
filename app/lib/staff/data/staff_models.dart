@@ -55,6 +55,28 @@ class StaffGuest {
       );
 }
 
+/// Entrada encontrada por nombre para el ingreso manual. La base no entrega el QR ni
+/// el teléfono completo.
+class StaffTicket {
+  const StaffTicket({
+    required this.id,
+    required this.guestName,
+    this.phoneLast4,
+    required this.paid,
+    this.used = false,
+    this.cancelled = false,
+  });
+
+  final String id;
+  final String guestName;
+  final String? phoneLast4;
+  final bool paid;
+  final bool used;
+  final bool cancelled;
+
+  String get phoneHint => phoneLast4 == null ? '' : ' (teléfono terminado en $phoneLast4)';
+}
+
 /// Los tres resultados a pantalla completa del Figma (Scanner Result Screen).
 enum ScanResultKind {
   /// Verde · "ACCESO PERMITIDO"

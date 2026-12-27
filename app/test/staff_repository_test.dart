@@ -77,6 +77,39 @@ void main() {
     expect(o.reason, isNull);
   });
 
+  test('búsqueda manual: solo lo que entrega la base', () async {
+    final r = repo((_) => json([
+          {'ticket_id': 't1', 'guest_name': 'Ana', 'phone_last4': '0412', 'payment_status': 'pending', 'status': 'issued'},
+          {'ticket_id': 't2', 'guest_name': 'Ana', 'phone_last4': '', 'payment_status': 'paid', 'status': 'used'},
+        ]));
+    final found = await r.searchTickets(eventId: 'ev', query: ' Ana ');
+    expect(jsonDecode(calls.single.body), {'p_event_id': 'ev', 'p_query': 'Ana'});
+    expect([for (final t in found) (t.id, t.phoneLast4, t.paid, t.used, t.cancelled)],
+        [('t1', '0412', false, false, false), ('t2', null, true, true, false)]);
+  });
+
+  for (final (result, kind) in [
+    ('manual_checkin', ScanResultKind.success),
+    ('payment_collected', ScanResultKind.success),
+    ('already_used', ScanResultKind.alreadyRegistered),
+    ('cancelled', ScanResultKind.denied),
+  ]) {
+    test('ingreso manual: $result', () async {
+      final r = repo((r) => r.url.path.endsWith('/rpc/confirm_checkin')
+          ? json({'result': result, 'guest_name': 'Ana', 'checked_in_at': at})
+          : json([{'checked_in': 8}]));
+      expect((await r.checkInManually(eventId: 'ev', ticketId: 't1')).kind, kind);
+      expect(jsonDecode(calls.first.body), {'p_ticket_id': 't1'});
+    });
+  }
+
+  test('ingreso manual con el evento en borrador: explica que no está activo', () async {
+    final r = repo((_) => json({'message': 'event_inactive', 'code': 'P0001'}, 400));
+    final o = await r.checkInManually(eventId: 'ev', ticketId: 't1');
+    expect(o.kind, ScanResultKind.denied);
+    expect(o.reason, contains('no está activo'));
+  });
+
   test('sin permiso avisa aparte; una caída no se confunde con un rechazo', () async {
     await expectLater(
         scan(repo((_) => json({'message': 'forbidden', 'code': '42501'}, 403))), throwsA(isA<StaffForbidden>()));

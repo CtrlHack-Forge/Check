@@ -17,4 +17,10 @@ abstract class StaffRepository {
 
   /// Valida un QR escaneado y, si es válido y no usado, registra el ingreso.
   Future<ScanOutcome> scanQr({required String eventId, required String token});
+
+  /// Entradas del evento cuyo nombre contiene [query] (mínimo 2 letras).
+  Future<List<StaffTicket>> searchTickets({required String eventId, required String query});
+
+  /// Registra el ingreso sin QR. Si la entrada estaba sin pagar, también el cobro.
+  Future<ScanOutcome> checkInManually({required String eventId, required String ticketId});
 }

@@ -113,4 +113,29 @@ class MockStaffRepository implements StaffRepository {
     }
   }
 
+  @override
+  Future<List<StaffTicket>> searchTickets({required String eventId, required String query}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final q = query.trim().toLowerCase();
+    return [
+      for (final g in _guests)
+        if (g.eventId == eventId && g.name.toLowerCase().contains(q))
+          StaffTicket(
+            id: g.id,
+            guestName: g.name,
+            phoneLast4: g.phone?.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp('^591.'), ''),
+            paid: g.id != 'g3' || g.hasEntered, // una sin pagar, para mostrar el cobro en puerta
+            used: g.hasEntered,
+          ),
+    ];
+  }
+
+  @override
+  Future<ScanOutcome> checkInManually({required String eventId, required String ticketId}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    final g = _guests.firstWhere((g) => g.id == ticketId);
+    return g.hasEntered
+        ? ScanOutcome.alreadyRegistered(guestName: g.name, checkedInAt: g.checkedInAt!)
+        : _registerEntry(g);
+  }
 }

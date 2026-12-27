@@ -126,7 +126,7 @@ dependencias usan los IDs de esta sección.
 
 **Resultado de F2-01a (23/12/2026).** No hizo falta cambiar la base: `validate_qr` y
 `confirm_checkin` ya rechazan el reingreso y no admiten eventos en borrador, y en producción son
-iguales a las del repositorio. Se agregó `supabase/tests/24_scanner_door.sql` (28/28, como staff).
+iguales a las del repositorio. Se agregó `supabase/tests/24_scanner_door.sql` (28/28, como staff; hoy 33, con la búsqueda del ingreso manual).
 Se ejecutó en un Postgres temporal local con Supabase simulado, no en un proyecto de Supabase; no
 cubre dos lectores escaneando el mismo QR a la vez.
 
@@ -218,7 +218,7 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 | F5-01 (9) | Envío de avisos de vencimiento por correo (7, 3 y 1 días y al vencer). Hoy solo hay panel y falta proveedor. | Media | Decisión de proveedor de correo | Media | Pendiente | Geraldine — Backend |
 | F5-02 (10) | Recuperación de contraseña. | Media | — | Media | Pendiente | Roger — Frontend |
 | F5-03 (11) | Ventas presenciales por staff y cierre de caja. | Media | Piloto; F2-01b (misma persona) | Alta | Pendiente | Roger — Backend y Frontend |
-| F5-04 (12) | Pantalla de ingreso manual y carga masiva CSV. La carga por CSV está hecha; falta el ingreso manual. | Media | F2-01b (de la otra persona, fase anterior), solo para el ingreso manual | Media | Parcial | Geraldine — Frontend |
+| F5-04 (12) | Pantalla de ingreso manual y carga masiva CSV. | Media | F2-01b (de la otra persona, fase anterior), solo para el ingreso manual | Media | Hecho | Geraldine — Frontend |
 | F5-05 (13) | Operación offline. La decisión actual es validar solo en línea; solo si el piloto demuestra que la conexión en puerta es un problema real. | Baja | Piloto | Alta | Pendiente | Roger — Backend y Frontend |
 
 **Avance de F5-04 (26/12/2026): carga por CSV.** En el detalle del evento, «Generar tickets» →
@@ -232,6 +232,14 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
   del plan. No hubo cambios en la base.
 - El QR solo existe al emitir (la base guarda su huella). Al terminar, o si se detiene a mitad, se
   descarga un archivo HTML con los QR para imprimir o enviar; quien lo tenga puede entrar.
+
+**F5-04, ingreso manual (27/12/2026).** El staff con permiso de escaneo tiene «Ingreso manual» en sus
+eventos y «Sin QR» en el escáner: busca por nombre, confirma y registra.
+
+- Usa `search_tickets` y `confirm_checkin`, que ya existían; no hubo cambios en la base. Se ven los 4
+  últimos dígitos del teléfono para distinguir a personas con el mismo nombre.
+- Una entrada sin pagar se avisa: hay que cobrarla antes y queda pagada a nombre de quien la registró.
+  No muestra el importe, porque la búsqueda de la base no lo entrega.
 
 ### Fase 6 — Calidad y cierre
 

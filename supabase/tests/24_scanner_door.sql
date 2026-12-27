@@ -1,4 +1,4 @@
--- 28 casos. Ejecutar SOLO en un proyecto de desarrollo (nunca en producción):
+-- 33 casos. Ejecutar SOLO en un proyecto de desarrollo (nunca en producción):
 -- el resultado llega como excepción 'RESULTS: N PASS, M FAIL' y revierte todo.
 -- Prueba: validación en línea del escáner de puerta vista por el STAFF (F2-01a):
 -- primer ingreso, reingreso, borrador, ingreso manual, rechazos y permisos.
@@ -96,7 +96,15 @@ begin
   perform testkit.t('reactivado: cobro en puerta', format('select public.confirm_checkin(%L)->>''result''', t3), 'OK:payment_collected');
   perform testkit.t('tras el cobro, escanear es reingreso', format('select public.validate_qr(%L,%L)->>''result''', q3, e2), 'OK:already_used');
 
+  -- Búsqueda para el ingreso manual (F5-04)
+  perform testkit.t('búsqueda por parte del nombre, sin distinguir mayúsculas', format('select string_agg(guest_name || ''|'' || payment_status || ''|'' || status, '','' order by guest_name) from public.search_tickets(%L, ''DE'')', e1), 'OK:Debe|pending|issued');
+  perform testkit.t('la búsqueda no trae otro evento', format('select count(*)::text from public.search_tickets(%L, ''Tres'')', e1), 'OK:0');
+  perform testkit.t('un comodín no lista a todos', format('select count(*)::text from public.search_tickets(%L, ''%%%%'')', e1), 'OK:0');
+  perform testkit.t('la búsqueda exige dos letras', format('select count(*) from public.search_tickets(%L, ''D'')', e1), 'query_too_short');
+
   -- Permisos
+  perform set_config('request.jwt.claims', format(c, s2), true);
+  perform testkit.t('staff no asignado no busca', format('select count(*) from public.search_tickets(%L, ''Uno'')', e1), 'forbidden');
   perform set_config('request.jwt.claims', format(c, s2), true);
   perform testkit.t('staff no asignado', format('select public.validate_qr(%L,%L)', q1, e1), 'forbidden');
   set local role anon;

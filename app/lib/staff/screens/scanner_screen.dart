@@ -15,6 +15,7 @@ import '../staff_scope.dart';
 import '../theme/staff_tokens.dart';
 import '../widgets/staff_button.dart';
 import '../widgets/staff_icon.dart';
+import 'manual_entry_screen.dart';
 import 'scan_result_screen.dart';
 
 /// Figma → 📱 App Móvil → "Scanner activo" (31:5) y "Sin conexión" (32:62).
@@ -72,7 +73,7 @@ class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProvider
       _sinceLast.reset();
       return;
     }
-    if (_busy || _offline || _reading != null) return;
+    if (_busy || _offline || _manual || _reading != null) return;
     _lastCode = code;
     _sinceLast
       ..reset()
@@ -133,6 +134,20 @@ class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProvider
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Mientras se busca a mano no se valida lo que vea la cámara.
+  bool _manual = false;
+
+  Future<void> _openManual() async {
+    if (_busy || _manual || _reading != null) return;
+    _manual = true;
+    // No opaca, para que la cámara siga activa debajo (ver [ScanResultScreen.route]).
+    await Navigator.of(context).push(PageRouteBuilder<void>(
+      opaque: false,
+      pageBuilder: (_, _, _) => ManualEntryScreen(event: _event),
+    ));
+    _manual = false;
   }
 
   Future<void> _retry() async {
@@ -342,6 +357,7 @@ class _ScannerScreenState extends State<ScannerScreen> with SingleTickerProvider
                         ),
                       ),
                     ),
+                    if (!_offline) TextButton(onPressed: _openManual, child: const Text('Sin QR')),
                   ],
                 ),
               ),

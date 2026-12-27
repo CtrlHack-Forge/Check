@@ -10,6 +10,7 @@ import '../widgets/staff_icon.dart';
 import '../widgets/staff_progress_bar.dart';
 import '../../proto/admin/verifier_screen.dart';
 import '../../proto/data/proto_store.dart';
+import 'manual_entry_screen.dart';
 import 'scanner_screen.dart';
 
 /// Figma → 📱 App Móvil → "Eventos activos" (30:2), 390×844.
@@ -64,6 +65,11 @@ class _StaffEventsScreenState extends State<StaffEventsScreen> {
     if (mounted) _load(); // refresca contadores al volver
   }
 
+  Future<void> _manualEntry(StaffEvent e) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => ManualEntryScreen(event: e)));
+    if (mounted) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final events = _events;
@@ -104,6 +110,13 @@ class _StaffEventsScreenState extends State<StaffEventsScreen> {
                         label: 'Iniciar Scanner',
                         height: 56,
                         onPressed: selected == null || !access.can(StaffPermission.scanQr) ? null : () => _startScanner(selected),
+                      ),
+                      const SizedBox(height: AppSpacing.s3),
+                      StaffButton(
+                        label: 'Ingreso manual',
+                        height: 56,
+                        variant: StaffButtonVariant.outline,
+                        onPressed: selected == null || !access.can(StaffPermission.scanQr) ? null : () => _manualEntry(selected),
                       ),
                       if (!access.can(StaffPermission.scanQr))
                         Padding(

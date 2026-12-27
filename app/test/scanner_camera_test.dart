@@ -57,6 +57,24 @@ class DoorRepo implements StaffRepository {
     used[token] = DateTime(2026, 12, 5, 21, 40);
     return ScanOutcome.success(guestName: 'Ana', checkedInAt: used[token]!);
   }
+
+  final manual = <String>[];
+
+  @override
+  Future<List<StaffTicket>> searchTickets({required String eventId, required String query}) async => [
+        for (final t in const [
+          StaffTicket(id: 't1', guestName: 'Ana Paz', phoneLast4: '0412', paid: true),
+          StaffTicket(id: 't2', guestName: 'Ana Ríos', paid: false),
+          StaffTicket(id: 't3', guestName: 'Ana Usada', paid: true, used: true),
+        ])
+          if (t.guestName.contains(query)) t,
+      ];
+
+  @override
+  Future<ScanOutcome> checkInManually({required String eventId, required String ticketId}) async {
+    manual.add(ticketId);
+    return ScanOutcome.success(guestName: 'Ana', checkedInAt: DateTime(2026, 12, 5, 22));
+  }
 }
 
 void main() {
@@ -199,6 +217,57 @@ void main() {
     await tester.pump();
     await tester.tap(find.bySemanticsLabel('Linterna'));
     expect(camera.state.value.torch, isTrue);
+  });
+
+  testWidgets('ingreso manual: busca, pide confirmar y registra', (tester) async {
+    final repo = DoorRepo();
+    final camera = FakeCamera();
+    await open(tester, repo, camera);
+    await tester.tap(find.text('Sin QR'));
+    await tester.pumpAndSettle();
+
+    // Lo que vea la cámara mientras tanto no se valida.
+    camera.read('x');
+    await tester.pump();
+    expect(repo.scanned, isEmpty);
+
+    await tester.enterText(find.byType(TextField), 'Ana');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.text('Teléfono terminado en 0412'), findsOneWidget);
+
+    await tester.tap(find.text('Ana Usada')); // ya ingresó: no hace nada
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+
+    await tester.tap(find.text('Ana Paz'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(repo.manual, isEmpty);
+
+    await tester.tap(find.text('Ana Paz'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Registrar ingreso'));
+    await result(tester);
+    expect(find.text('ACCESO PERMITIDO'), findsOneWidget);
+    await back(tester);
+
+    await tester.tap(find.text('Ana Ríos')); // sin pagar: pide cobrar
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cobra la entrada antes'), findsOneWidget);
+    await tester.tap(find.text('Ya cobré, registrar'));
+    await result(tester);
+    await back(tester);
+    expect(repo.manual, ['t1', 't2']);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('Volver'));
+    await tester.pumpAndSettle();
+    camera.read('x');
+    await result(tester);
+    expect(repo.scanned, ['x']);
+    await back(tester);
   });
 
   testWidgets('la simulación sobre datos reales no toca el repositorio', (tester) async {

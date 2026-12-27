@@ -68,14 +68,47 @@ class SupabaseStaffRepository implements StaffRepository {
 
   @override
   Future<ScanOutcome> scanQr({required String eventId, required String token}) async {
+    return _admit(eventId, 'validate_qr', {'p_token': token.trim(), 'p_event_id': eventId});
+  }
+
+  @override
+  Future<List<StaffTicket>> searchTickets({required String eventId, required String query}) async {
+    try {
+      final rows = await _db
+          .rpc('search_tickets', params: {'p_event_id': eventId, 'p_query': query.trim()})
+          .timeout(const Duration(seconds: 10)) as List;
+      return [
+        for (final r in rows.cast<Map<String, dynamic>>())
+          StaffTicket(
+            id: r['ticket_id'] as String,
+            guestName: r['guest_name'] as String,
+            phoneLast4: switch (r['phone_last4']) { final String p when p.isNotEmpty => p, _ => null },
+            paid: r['payment_status'] == 'paid',
+            used: r['status'] == 'used',
+            cancelled: r['status'] == 'cancelled',
+          ),
+      ];
+    } on PostgrestException catch (e) {
+      if (e.code == '42501') throw const StaffForbidden();
+      rethrow;
+    }
+  }
+
+  @override
+  Future<ScanOutcome> checkInManually({required String eventId, required String ticketId}) =>
+      _admit(eventId, 'confirm_checkin', {'p_ticket_id': ticketId});
+
+  static const _inactive = ScanOutcome.denied(
+      reason: 'El evento no está activo. La entrada no se marcó como usada: vuelve a intentarlo cuando se active.');
+
+  Future<ScanOutcome> _admit(String eventId, String function, Map<String, dynamic> params) async {
     final Map<String, dynamic> res;
     try {
-      final raw = await _db
-          .rpc('validate_qr', params: {'p_token': token.trim(), 'p_event_id': eventId})
-          .timeout(const Duration(seconds: 10));
+      final raw = await _db.rpc(function, params: params).timeout(const Duration(seconds: 10));
       res = Map<String, dynamic>.from(raw as Map);
     } on PostgrestException catch (e) {
       if (e.code == '42501') throw const StaffForbidden();
+      if (e.message.contains('event_inactive')) return _inactive;
       if (e.message.contains('commercial_inactive')) {
         return const ScanOutcome.denied(reason: 'El local no tiene activado el control de accesos.');
       }
@@ -85,13 +118,14 @@ class SupabaseStaffRepository implements StaffRepository {
     final at = DateTime.tryParse('${res['checked_in_at']}')?.toLocal() ?? DateTime.now();
     switch (res['result']) {
       case 'valid':
+      case 'manual_checkin':
+      case 'payment_collected':
         // El ingreso ya está registrado: si falla el contador no se informa un error.
         return ScanOutcome.success(guestName: name, checkedInAt: at, checkins: await _checkins(eventId));
       case 'already_used':
         return ScanOutcome.alreadyRegistered(guestName: name, checkedInAt: at);
       case 'event_inactive':
-        return const ScanOutcome.denied(
-            reason: 'El evento no está activo. La entrada no se marcó como usada: vuelve a intentarlo cuando se active.');
+        return _inactive;
       case 'wrong_event':
         return const ScanOutcome.denied(reason: 'Esta entrada es de otro evento.');
       case 'cancelled':
