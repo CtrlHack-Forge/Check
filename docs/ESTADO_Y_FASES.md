@@ -203,8 +203,20 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 | F5-01 (9) | Envío de avisos de vencimiento por correo (7, 3 y 1 días y al vencer). Hoy solo hay panel y falta proveedor. | Media | Decisión de proveedor de correo | Media | Pendiente | Geraldine — Backend |
 | F5-02 (10) | Recuperación de contraseña. | Media | — | Media | Pendiente | Roger — Frontend |
 | F5-03 (11) | Ventas presenciales por staff y cierre de caja. | Media | Piloto; F2-01b (misma persona) | Alta | Pendiente | Roger — Backend y Frontend |
-| F5-04 (12) | Pantalla de ingreso manual y carga masiva CSV. | Media | F2-01b (de la otra persona, fase anterior) | Media | Pendiente | Geraldine — Frontend |
+| F5-04 (12) | Pantalla de ingreso manual y carga masiva CSV. La carga por CSV está hecha; falta el ingreso manual. | Media | F2-01b (de la otra persona, fase anterior), solo para el ingreso manual | Media | Parcial | Geraldine — Frontend |
 | F5-05 (13) | Operación offline. La decisión actual es validar solo en línea; solo si el piloto demuestra que la conexión en puerta es un problema real. | Baja | Piloto | Alta | Pendiente | Roger — Backend y Frontend |
+
+**Avance de F5-04 (26/12/2026): carga por CSV.** En el detalle del evento, «Generar tickets» →
+«Carga masiva CSV» (solo en la versión web).
+
+- Columnas: `nombre` (obligatoria), `telefono`, `categoria` y `pagado`; hasta 500 invitados por
+  archivo. Hay plantilla para descargar. Admite `;`, `,` o tabulador y los CSV de Excel.
+- Primero revisa todo el archivo; con algún error no emite nada y señala la línea. Avisa de
+  repetidos y de quien ya tiene entrada en el evento.
+- Emite con `create_ticket`, la misma función de la emisión de a una: respeta cupos, aforo y límite
+  del plan. No hubo cambios en la base.
+- El QR solo existe al emitir (la base guarda su huella). Al terminar, o si se detiene a mitad, se
+  descarga un archivo HTML con los QR para imprimir o enviar; quien lo tenga puede entrar.
 
 ### Fase 6 — Calidad y cierre
 

@@ -8,6 +8,7 @@ import '../data/models.dart';
 import '../services/errors.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import 'csv_import_form.dart';
 
 /// Modales del panel Admin (Figma "Modal" — tipos "Crear evento" y
 /// "Generar tickets"): tarjeta de 520px sobre overlay 80% negro, header con
@@ -78,7 +79,8 @@ class _ModalShell extends StatelessWidget {
                       ),
                     ),
                     InkWell(
-                      onTap: () => Navigator.of(context).pop(),
+                      // maybePop: respeta el aviso de QR sin guardar de la carga por CSV.
+                      onTap: () => Navigator.of(context).maybePop(),
                       borderRadius: BorderRadius.circular(AppRadius.xs),
                       child: const Padding(
                         padding: EdgeInsets.all(4),
@@ -529,6 +531,9 @@ class _GenerateTicketsFormState extends State<_GenerateTicketsForm> {
   String _createdName = '';
   bool _issuedAny = false;
 
+  /// La carga por CSV está emitiendo o tiene QR sin guardar.
+  bool _csvBusy = false;
+
   @override
   void dispose() {
     _nameCtrl.dispose();
@@ -614,7 +619,7 @@ class _GenerateTicketsFormState extends State<_GenerateTicketsForm> {
               child: _ModeButton(
                 label: 'Un invitado',
                 selected: _mode == _LoadMode.single,
-                onPressed: () => setState(() => _mode = _LoadMode.single),
+                onPressed: _csvBusy ? null : () => setState(() => _mode = _LoadMode.single),
               ),
             ),
             const SizedBox(width: AppSpacing.s3),
@@ -622,7 +627,7 @@ class _GenerateTicketsFormState extends State<_GenerateTicketsForm> {
               child: _ModeButton(
                 label: 'Carga masiva CSV',
                 selected: _mode == _LoadMode.csv,
-                onPressed: () => setState(() => _mode = _LoadMode.csv),
+                onPressed: _csvBusy || _submitting ? null : () => setState(() => _mode = _LoadMode.csv),
               ),
             ),
           ],
@@ -682,45 +687,39 @@ class _GenerateTicketsFormState extends State<_GenerateTicketsForm> {
             ),
           ],
         ] else
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.s5),
-            decoration: BoxDecoration(
-              color: AppColors.bgInput,
-              border: Border.all(color: AppColors.bgBorder),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: const Column(
-              children: [
-                Icon(Icons.upload_outlined, color: AppColors.textSecondary, size: 24),
-                SizedBox(height: AppSpacing.s3),
-                Text(
-                  'La carga masiva por CSV llega en una próxima versión.\nPor ahora emite los tickets de a uno.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: AppTextSize.body),
-                ),
-              ],
-            ),
+          CsvImportForm(
+            event: widget.event,
+            categories: _categories,
+            categoriesRequired: !kDemo,
+            onBusy: (busy) {
+              if (busy == _csvBusy) return;
+              setState(() => _csvBusy = busy);
+              if (!busy) _loadCategories(); // los cupos cambiaron
+            },
+            onIssued: () => _issuedAny = true,
+            onClose: () => Navigator.of(context).pop(_issuedAny),
           ),
         if (_error != null) _ErrorText(_error!),
-        const SizedBox(height: AppSpacing.s6),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: _submitting ? null : () => Navigator.of(context).pop(_issuedAny),
-              child: const Text('Cancelar'),
-            ),
-            const SizedBox(width: AppSpacing.s3),
-            SizedBox(
-              width: 180,
-              child: ElevatedButton(
-                onPressed: (_submitting || _mode == _LoadMode.csv) ? null : _submit,
-                child: _submitting ? const _Spinner() : const Text('Generar ticket'),
+        if (_mode == _LoadMode.single) ...[
+          const SizedBox(height: AppSpacing.s6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: _submitting ? null : () => Navigator.of(context).pop(_issuedAny),
+                child: const Text('Cancelar'),
               ),
-            ),
-          ],
-        ),
+              const SizedBox(width: AppSpacing.s3),
+              SizedBox(
+                width: 180,
+                child: ElevatedButton(
+                  onPressed: _submitting ? null : _submit,
+                  child: _submitting ? const _Spinner() : const Text('Generar ticket'),
+                ),
+              ),
+            ],
+          ),
+        ],
       ],
     );
   }
