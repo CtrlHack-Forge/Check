@@ -80,11 +80,12 @@ class ScanOutcome {
   /// Motivo específico de un acceso denegado (p. ej. evento no activo).
   final String? reason;
 
+  /// Sin [checkins] si el contador no se pudo leer: el ingreso igual quedó registrado.
   const ScanOutcome.success({
     required String guestName,
     required DateTime checkedInAt,
-    required int checkins,
-    required int capacity,
+    int? checkins,
+    int? capacity,
   }) : this._(
           kind: ScanResultKind.success,
           guestName: guestName,

@@ -26,7 +26,9 @@ class ScanResultScreen extends StatefulWidget {
 
   /// Ruta sin transición lenta: el resultado debe aparecer al instante.
   static Route<void> route(ScanOutcome outcome, {bool simulated = false}) => PageRouteBuilder<void>(
-        opaque: true,
+        // No opaca: la cámara sigue activa debajo y el siguiente escaneo es inmediato
+        // (en web, un video que deja de mostrarse se detiene).
+        opaque: false,
         transitionDuration: const Duration(milliseconds: 120),
         reverseTransitionDuration: const Duration(milliseconds: 120),
         pageBuilder: (context, animation, secondaryAnimation) =>
@@ -163,7 +165,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                           style: white.copyWith(fontSize: AppTextSize.body, fontWeight: FontWeight.w500),
                         ),
                       ),
-                      if (o.kind == ScanResultKind.success && o.capacity != null) ...[
+                      if (o.kind == ScanResultKind.success && o.checkins != null && o.capacity != null) ...[
                         const SizedBox(height: AppSpacing.s6),
                         SizedBox(
                           width: 310, // ancho de la barra en el Figma (342 − 2×16)

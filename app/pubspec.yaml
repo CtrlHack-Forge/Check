@@ -51,7 +51,12 @@ dependencies:
   # Descarga del QR en web (ya era dependencia transitiva de Supabase)
   web: ^1.1.1
 
+  # Cámara y lectura de QR del escáner de puerta (web, Android e iOS)
+  mobile_scanner: ^7.5.1
+
 dev_dependencies:
+  # Respuestas simuladas de Supabase en las pruebas (ya era transitiva)
+  http: ^1.0.0
   flutter_test:
     sdk: flutter
 

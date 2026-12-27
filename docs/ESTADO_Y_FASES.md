@@ -37,7 +37,7 @@ Las reglas de negocio se exigen en la base de datos; la interfaz solo las explic
 ### App
 - Registro con OTP, inicio de sesión por rol, paneles de administrador, staff y superadmin.
 - Gestión de eventos, categorías, personal, pagos, avisos de vencimiento (panel).
-- Demo sin backend (`DEMO=true`) y simulación de escaneo (`SCAN_SIMULATION`, activa por defecto).
+- Demo sin backend (`DEMO=true`) y simulación de escaneo (siempre en la demo; con datos reales solo con `SCAN_SIMULATION=true`).
 
 ### Sitio web
 - Landing, página de organizadores y catálogo de eventos.
@@ -121,8 +121,8 @@ dependencias usan los IDs de esta sección.
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
 | F2-01a (1) | Backend del escáner: confirmar o ajustar en la base la validación en línea que usará el lector (un QR por persona, sin reingreso, en borrador no se admite) y cubrirla con pruebas SQL de reingreso y de borrador. | Alta | F1-01 | Media | Hecho | Geraldine — Backend y pruebas SQL |
-| F2-01b (1) | Frontend del escáner: lector de QR por cámara en la app (web y móvil) conectado a la validación existente. Apagar `SCAN_SIMULATION` en la app real y mantenerlo en la demo. No vender eventos reales sin esto. | Alta | F1-01 | Alta | Pendiente | Roger — Frontend |
-| F2-01c (1) | Pruebas del escáner en la app: pruebas de widgets y unitarias del lector (con dobles) y del rechazo del reingreso en pantalla; prueba manual con cámara real. | Alta | F2-01b (misma persona) | Media | Pendiente | Roger — Pruebas |
+| F2-01b (1) | Frontend del escáner: lector de QR por cámara en la app (web y móvil) conectado a la validación existente. Apagar `SCAN_SIMULATION` en la app real y mantenerlo en la demo. No vender eventos reales sin esto. | Alta | F1-01 | Alta | Hecho | Roger — Frontend |
+| F2-01c (1) | Pruebas del escáner en la app: pruebas de widgets y unitarias del lector (con dobles) y del rechazo del reingreso en pantalla; prueba manual con cámara real. | Alta | F2-01b (misma persona) | Media | Parcial | Roger — Pruebas |
 
 **Resultado de F2-01a (23/12/2026).** No hizo falta cambiar la base: `validate_qr` y
 `confirm_checkin` ya rechazan el reingreso y no admiten eventos en borrador, y en producción son
@@ -132,9 +132,21 @@ cubre dos lectores escaneando el mismo QR a la vez.
 
 Para F2-01b: el QR contiene el token tal cual (64 caracteres hexadecimales). `validate_qr` responde
 `valid`, `already_used`, `pending_payment`, `cancelled`, `wrong_event`, `invalid` o
-`event_inactive`; la app hoy muestra igual `pending_payment`, `cancelled`, `wrong_event` e
-`invalid`. La base no limita el ingreso por fecha: con el evento activo, un QR se admite cualquier
+`event_inactive`. La base no limita el ingreso por fecha: con el evento activo, un QR se admite cualquier
 día.
+
+**Resultado de F2-01b y F2-01c (27/12/2026).** Con datos reales el escáner abre la cámara y valida en
+línea; la simulación queda solo en la demo.
+
+- Usa `mobile_scanner`. Donde el navegador no trae lector propio (iPhone, Firefox, Edge en Windows)
+  se usa una copia de `zxing-wasm` servida desde la app (`app/web/scanner/`), no un CDN.
+- El mismo QR quieto frente a la cámara se valida una vez. Cada rechazo dice su motivo: ya
+  registrado, pendiente de pago, cancelada, de otro evento, evento no activo o inexistente.
+- Sin permiso, sin cámara o cámara ocupada: lo explica y permite reintentar. La linterna solo
+  aparece en la app móvil; los navegadores no la permiten.
+- Probado con pruebas automáticas y en Edge con un video de QR como cámara (dos ingresos y un
+  reingreso rechazado). **Falta** la prueba con un celular y un QR reales, y compilar para Android
+  e iOS.
 
 ### Fase 3 — Seguridad e interruptores
 
