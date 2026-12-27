@@ -273,7 +273,7 @@ contraseña nueva, se cierran todas las sesiones y se entra con ella.
 
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
-| F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que ya no se usa (está pausado y su dominio no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. | Alta | Decisión del propietario | Baja | Pendiente | Roger — Backend |
+| F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que ya no se usa (está pausado y su dominio no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. **Resuelto (27/12/2026):** en local se lee el catálogo real, solo lectura y con la compra desactivada (sin `config.local.json`); la app usa la base real por defecto o la demo. | Alta | Decisión del propietario | Baja | Hecho | Roger — Backend |
 | F6-02 (14) | Actualizar `website/tests/navigation.mjs`, escrita para el sitio anterior, a `organizadores.html`. | Media | — | Media | Hecho | Geraldine — Pruebas |
 | F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. Mismo origen (27/12/2026): al entrar por un enlace con `?code=` (recuperar contraseña) Flutter registra un error de historial en la consola; no impide continuar. | Baja | — | Media | Pendiente | Roger — Frontend |
 | F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Parcial | Geraldine — Pruebas |
@@ -345,5 +345,4 @@ proyecto pausado (F6-09).
 - Orden entre las fases 2 y 3 si hay prisa por un primer evento.
 - Si el offline entra en alcance o queda fuera (F5-05).
 - Qué proveedor de correo usar para los avisos (F5-01).
-- A qué base apuntar la configuración local (F6-01).
 - Cuándo y si se elimina `CHECK-DEV` (F6-09).

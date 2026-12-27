@@ -118,9 +118,9 @@ Interruptores de despliegue en `platform_settings` (apagados por defecto): `comm
   `/comprar` redirige a `eventos.html` y conserva `?evento=<id>`; solo la demo mantiene ahí la compra
   simulada. El sitio de destino se cambia con `--dart-define=SITE_URL=...`. Los eventos ficticios solo aparecen en
   `eventos.html?demo`, con compra simulada.
-- **Sitio en local:** copia `website/config.local.example.json` a `website/config.local.json`
-  (no se versiona) con la URL y la clave publicable de un proyecto de Supabase. Sin ese archivo,
-  en local se lee el catálogo real y la compra queda desactivada. Prueba sin base:
+- **Sitio en local:** no necesita configuración: lee el catálogo real y la compra queda desactivada.
+  Para probar la compra con otro proyecto de Supabase, copia `website/config.local.example.json` a
+  `website/config.local.json` (no se versiona) con su URL y clave publicable. Prueba sin base:
   `node website/tests/checkout.mjs`.
 - **Contraseñas:** mínimo 8, frases permitidas.
 - **MFA:** administradores y superadministradores usan TOTP (`/mfa`). La base exige `aal2`, un
