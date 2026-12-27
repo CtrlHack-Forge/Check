@@ -1,0 +1,49 @@
+name: Demo pública
+
+# Publica la demo (sin base de datos) en `check-demo-publica` cuando cambia la app en
+# `main`. Necesita el secreto VERCEL_TOKEN; sin él compila la demo y no publica.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/demo.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: demo-publica
+
+jobs:
+  publicar:
+    # También a mano, pero siempre desde `main`.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.38.5
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: app
+      - run: flutter test --dart-define=DEMO=true
+        working-directory: app
+      - run: flutter build web --release --dart-define=DEMO=true
+        working-directory: app
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publicar en Vercel
+        working-directory: app/build/web
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_mW9VPPNj9FYEjPnUgMQWCqjQ
+          # check-demo-publica. No es `check-demo`, que es la app real.
+          VERCEL_PROJECT_ID: prj_EBr3M3OZNNn2YRQKf6KC1FtDwx7P
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "::warning::Falta el secreto VERCEL_TOKEN: la demo no se publicó."
+            exit 0
+          fi
+          npx --yes vercel@69.10.0 deploy --prod --yes --token "$VERCEL_TOKEN"
