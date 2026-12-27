@@ -247,6 +247,24 @@ class AdminRepository {
     return rows.map<GuestItem>((r) => GuestItem.fromMap(r)).toList();
   }
 
+  /// Todos los tickets del local, del más antiguo al más nuevo. Va por páginas porque
+  /// la base limita las filas de cada respuesta; en este orden, los que se emitan
+  /// mientras tanto no corren las páginas.
+  Future<List<GuestItem>> allTickets() async {
+    if (kDemo) return DemoAdminData.instance.listTickets(limit: 1 << 30);
+    final all = <GuestItem>[];
+    while (true) {
+      final rows = await _db
+          .from('tickets')
+          .select(_ticketColumns)
+          .order('created_at', ascending: true)
+          .order('id', ascending: true)
+          .range(all.length, all.length + 999);
+      if (rows.isEmpty) return all;
+      all.addAll(rows.map<GuestItem>((r) => GuestItem.fromMap(r)));
+    }
+  }
+
   /// Últimos ingresos de un evento (feed del dashboard).
   Future<List<GuestItem>> recentCheckins(String eventId, {int limit = 4}) async {
     if (kDemo) return DemoAdminData.instance.recentCheckins(eventId, limit: limit);

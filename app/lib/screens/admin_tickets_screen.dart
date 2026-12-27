@@ -8,6 +8,8 @@ import '../services/app_session.dart';
 import '../services/errors.dart';
 import '../services/table_watcher.dart';
 import '../theme/app_theme.dart';
+import '../utils/local_files.dart';
+import '../utils/tickets_csv.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/async_states.dart';
 
@@ -32,6 +34,7 @@ class _AdminTicketsScreenState extends State<AdminTicketsScreen> {
 
   String _query = '';
   bool _loading = true;
+  bool _exporting = false;
   String? _error;
   List<EventItem> _events = const [];
   List<GuestItem> _tickets = const [];
@@ -91,10 +94,25 @@ class _AdminTicketsScreenState extends State<AdminTicketsScreen> {
     _searchDebounce = Timer(const Duration(milliseconds: 300), _load);
   }
 
-  void _exportCsv() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('La exportación CSV llega en una próxima versión')),
-    );
+  Future<void> _exportCsv() async {
+    final messenger = ScaffoldMessenger.of(context);
+    void say(String text) => messenger.showSnackBar(SnackBar(content: Text(text)));
+    if (!canUseLocalFiles) return say('La exportación está disponible en la versión web.');
+    setState(() => _exporting = true);
+    try {
+      final tickets = await _repo.allTickets();
+      final day = DateTime.now().toIso8601String().substring(0, 10);
+      if (tickets.isEmpty) {
+        say('Aún no hay tickets para exportar.');
+      } else if (saveLocalFile(ticketsCsv(tickets), 'tickets-$day.csv', 'text/csv')) {
+        say('Se exportaron ${tickets.length} tickets. El archivo contiene datos personales: cuídalo.');
+      } else {
+        say('No se pudo guardar el archivo. Intenta de nuevo.');
+      }
+    } catch (e) {
+      say(friendlyError(e));
+    }
+    if (mounted) setState(() => _exporting = false);
   }
 
   int _sum(int Function(EventItem e) pick) => _events.fold(0, (acc, e) => acc + pick(e));
@@ -134,7 +152,10 @@ class _AdminTicketsScreenState extends State<AdminTicketsScreen> {
                 ),
                 SizedBox(
                   width: 220,
-                  child: ElevatedButton(onPressed: _exportCsv, child: const Text('Exportar CSV')),
+                  child: ElevatedButton(
+                    onPressed: _exporting ? null : _exportCsv,
+                    child: Text(_exporting ? 'Exportando…' : 'Exportar CSV'),
+                  ),
                 ),
               ],
             ),

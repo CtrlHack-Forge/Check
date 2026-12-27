@@ -257,6 +257,9 @@ contraseña nueva, se cierran todas las sesiones y se entra con ella.
 - Probado con un servidor simulado. **Falta** probarlo con un correo real: requiere el SMTP propio y
   revisar las direcciones permitidas ([configuracion-auth.md](configuracion-auth.md), secciones 2 y 3).
 
+**Exportar tickets (27/12/2026).** El botón «Exportar CSV» de Tickets, que era un aviso de «próximamente»,
+descarga todos los tickets del local con teléfono, evento, estado, pago y hora de ingreso (solo web).
+
 ### Fase 6 — Calidad y cierre
 
 - **Qué queremos:** dejar el proyecto probado, ordenado y reproducible, y cerrar el entorno
