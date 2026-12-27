@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/admin_modals.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/async_states.dart';
+import '../widgets/cash_report.dart';
 import '../widgets/ended_events_notice.dart';
 import '../widgets/ticket_categories_section.dart';
 
@@ -328,6 +329,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       ),
       const SizedBox(height: AppSpacing.s5),
       TicketCategoriesSection(eventId: event.id, locked: !event.canIssueTickets),
+      CashReport(eventId: event.id),
       const SizedBox(height: AppSpacing.s5),
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,

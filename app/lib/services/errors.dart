@@ -84,6 +84,11 @@ String _postgrestMessage(PostgrestException e) {
   if (m.contains('invalid_ticket_type')) return 'Esa categoría no está disponible.';
   if (m.contains('category_capacity_exceeds_event')) return 'La suma de cupos de las categorías supera el aforo del evento. Reduce otra categoría primero.';
   if (m.contains('category_has_history')) return 'Esta categoría ya tiene pedidos o entradas: desactívala en lugar de eliminarla.';
+  if (m.contains('cash_not_open')) return 'Tu caja no está abierta. Ábrela para vender.';
+  if (m.contains('cash_already_open')) return 'Ya tienes una caja abierta en este evento.';
+  if (m.contains('cash_already_closed')) return 'Esta caja ya se cerró.';
+  if (m.contains('invalid_amount')) return 'El monto no es válido.';
+  if (m.contains('price_changed')) return 'El precio de esa entrada cambió. Revisa el precio actual antes de cobrar.';
   if (m.contains('sold_out')) return 'No quedan cupos disponibles en esa categoría o en el evento.';
   if (m.contains('trial_already_used')) return 'Este local ya usó su prueba gratuita.';
   if (m.contains('payment_note_required')) return 'Describe cómo verificaste el pago.';

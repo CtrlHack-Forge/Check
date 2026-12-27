@@ -62,10 +62,9 @@ cumplidas:
 
 | Regla | Situación |
 |---|---|
-| Ventas presenciales y cobro por staff autorizado | No hay flujo de venta presencial; `create_ticket` solo lo usa el administrador |
-| Cierre de caja y justificación de diferencias | No implementado |
+| Ventas presenciales, cierre de caja y justificación de diferencias | Implementado en la migración 24 y la app (F5-03); **sin aplicar en producción** |
 | Operación offline, cupos preasignados, sincronización e incidencias | No implementado: la validación de QR es **solo en línea** (sin conexión no se valida nada) |
-| Ingreso manual sin QR con auditoría | Existe `confirm_checkin` en la base; sin pantalla específica |
+| Ingreso manual sin QR con auditoría | Implementado (F5-04): `search_tickets` y `confirm_checkin`, con pantalla propia |
 
 ## Interpretaciones aplicadas (revisables)
 

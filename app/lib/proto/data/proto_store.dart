@@ -169,7 +169,7 @@ enum StaffPermission {
   scanQr('Escanear QR en puerta', 'Validar entradas en el acceso del evento.'),
   verifyPayments('Verificar pagos', 'Aprobar o rechazar pagos declarados.'),
   viewGuests('Ver lista de invitados', 'Consultar entradas y asistentes.'),
-  createTickets('Emitir entradas', 'Crear entradas manuales para invitados.'),
+  createTickets('Vender en puerta', 'Vender entradas en el evento y cerrar su caja.'),
   viewEvents('Ver eventos', 'Consultar los eventos del local.');
 
   const StaffPermission(this.label, this.description);
@@ -1134,6 +1134,9 @@ class ProtoStore extends ChangeNotifier {
         'staff_deleted': 'Eliminó cuenta de staff',
         'staff_password_reset': 'Restableció contraseña de staff',
         'staff_events_changed': 'Cambió eventos de staff',
+        'ticket_issued': 'Emitió una entrada',
+        'cash_opened': 'Abrió caja de venta en puerta',
+        'cash_closed': 'Cerró caja de venta en puerta',
       };
       audit
         ..clear()
@@ -1145,8 +1148,12 @@ class ProtoStore extends ChangeNotifier {
               final mine = m['actor_id'] == me.id;
               return AuditEntry(
                 at: _dt(m['created_at']),
-                actor: mine ? me.fullName : (isAdminPerm ? 'Administrador' : 'Verificador'),
-                permission: isAdminPerm ? 'Administrador del local' : 'Verificador delegado de pagos',
+                actor: mine ? me.fullName : (isAdminPerm ? 'Administrador' : m['actor_permission'] == 'seller' ? 'Staff' : 'Verificador'),
+                permission: isAdminPerm
+                    ? 'Administrador del local'
+                    : m['actor_permission'] == 'seller'
+                        ? 'Venta en puerta'
+                        : 'Verificador delegado de pagos',
                 action: labels[m['action']] ?? (m['action'] as String),
                 result: switch (m['action']) {
                   'order_approved' => 'Aprobado · QR generados',
@@ -1156,6 +1163,8 @@ class ProtoStore extends ChangeNotifier {
                   'verifier_revoked' => 'Permiso revocado',
                   'staff_activated' => 'Cuenta activa',
                   'staff_deactivated' => 'Acceso bloqueado',
+                  'cash_closed' => m['result'] == 'ok' ? 'El efectivo cuadra' : 'Con diferencia',
+                  'cash_opened' || 'ticket_issued' => 'Registrado',
                   'staff_created' || 'staff_updated' || 'staff_deleted' || 'staff_password_reset' || 'staff_events_changed' => 'Registrado',
                   final x => '$x',
                 },

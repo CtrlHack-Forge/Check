@@ -25,7 +25,7 @@ Las reglas de negocio se exigen en la base de datos; la interfaz solo las explic
 ## 2. Qué está hecho
 
 ### Backend y reglas de negocio
-- Migraciones 01–23 escritas; 14–23 aplicadas en producción (`lvejfwatzdqpzftjraut`) el 28/11/2026
+- Migraciones 01–24 escritas (24 **sin aplicar**, ver F5-03); 14–23 aplicadas en producción (`lvejfwatzdqpzftjraut`) el 28/11/2026
   según el registro de trabajo.
 - Ciclo de vida del evento con auditoría, categorías con cupos y aforo, precios históricos,
   máximo 3 pedidos activos por teléfono y sin sobreventa.
@@ -225,7 +225,7 @@ definitivo y un evento puede alargarse.
 |---|---|---|---|---|---|---|
 | F5-01 (9) | Envío de avisos de vencimiento por correo (7, 3 y 1 días y al vencer). Hoy solo hay panel y falta proveedor. | Media | Decisión de proveedor de correo | Media | Pendiente | Geraldine — Backend |
 | F5-02 (10) | Recuperación de contraseña. | Media | — | Media | Parcial | Roger — Frontend |
-| F5-03 (11) | Ventas presenciales por staff y cierre de caja. | Media | Piloto; F2-01b (misma persona) | Alta | Pendiente | Roger — Backend y Frontend |
+| F5-03 (11) | Ventas presenciales por staff y cierre de caja. | Media | Piloto; F2-01b (misma persona) | Alta | Parcial | Roger — Backend y Frontend |
 | F5-04 (12) | Pantalla de ingreso manual y carga masiva CSV. | Media | F2-01b (de la otra persona, fase anterior), solo para el ingreso manual | Media | Hecho | Geraldine — Frontend |
 | F5-05 (13) | Operación offline. La decisión actual es validar solo en línea; solo si el piloto demuestra que la conexión en puerta es un problema real. | Baja | Piloto | Alta | Pendiente | Roger — Backend y Frontend |
 
@@ -259,6 +259,19 @@ contraseña nueva, se cierran todas las sesiones y se entra con ella.
 
 **Exportar tickets (27/12/2026).** El botón «Exportar CSV» de Tickets, que era un aviso de «próximamente»,
 descarga todos los tickets del local con teléfono, evento, estado, pago y hora de ingreso (solo web).
+
+**F5-03 (27/12/2026): código y pruebas listos; falta aplicar la migración 24 en producción.** El staff con
+permiso «Vender en puerta» (antes «Emitir entradas», que no hacía nada) tiene «Venta en puerta» en sus
+eventos.
+
+- Abre su caja con el efectivo inicial, vende por categoría en efectivo o por QR/transferencia y entrega el
+  QR en pantalla o registra el ingreso en el acto. Respeta cupos, aforo y límite del plan.
+- Si se corta la conexión, reintentar la misma venta no emite otra entrada.
+- Los cobros en puerta (ingreso manual de una entrada sin pagar) entran a la caja abierta como efectivo.
+- Al cerrar cuenta el efectivo; si no cuadra, exige un motivo. Una caja cerrada no se modifica. El
+  administrador ve todas las cajas en el detalle del evento y puede cerrar una olvidada.
+- Sin devoluciones: cancelar una entrada vendida no descuenta la caja; la diferencia se explica al cerrar.
+- Hasta aplicar la migración, la pantalla avisa que todavía no está habilitada.
 
 ### Fase 6 — Calidad y cierre
 

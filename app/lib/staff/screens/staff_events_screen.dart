@@ -10,6 +10,7 @@ import '../widgets/staff_icon.dart';
 import '../widgets/staff_progress_bar.dart';
 import '../../proto/admin/verifier_screen.dart';
 import '../../proto/data/proto_store.dart';
+import 'door_sales_screen.dart';
 import 'manual_entry_screen.dart';
 import 'scanner_screen.dart';
 
@@ -70,6 +71,11 @@ class _StaffEventsScreenState extends State<StaffEventsScreen> {
     if (mounted) _load();
   }
 
+  Future<void> _doorSales(StaffEvent e) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => DoorSalesScreen(event: e)));
+    if (mounted) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final events = _events;
@@ -118,6 +124,15 @@ class _StaffEventsScreenState extends State<StaffEventsScreen> {
                         variant: StaffButtonVariant.outline,
                         onPressed: selected == null || !access.can(StaffPermission.scanQr) ? null : () => _manualEntry(selected),
                       ),
+                      if (access.can(StaffPermission.createTickets)) ...[
+                        const SizedBox(height: AppSpacing.s3),
+                        StaffButton(
+                          label: 'Venta en puerta',
+                          height: 56,
+                          variant: StaffButtonVariant.outline,
+                          onPressed: selected == null ? null : () => _doorSales(selected),
+                        ),
+                      ],
                       if (!access.can(StaffPermission.scanQr))
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.s2),
@@ -340,9 +355,11 @@ class _Connectivity extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.s2),
-          Text(
-            online ? 'Conectado · Listo para validar tickets' : 'Sin conexión · No se pueden validar tickets',
-            style: GoogleFonts.inter(fontSize: AppTextSize.caption, color: AppColors.textSecondary, height: 1.4),
+          Expanded(
+            child: Text(
+              online ? 'Conectado · Listo para validar tickets' : 'Sin conexión · No se pueden validar tickets',
+              style: GoogleFonts.inter(fontSize: AppTextSize.caption, color: AppColors.textSecondary, height: 1.4),
+            ),
           ),
         ],
       ),

@@ -14,7 +14,12 @@ persona propietaria.
 
 ## 1. Diferencias entre producción y el repositorio
 
-Producción tiene aplicadas las migraciones hasta `superadmin_platform` (13). Pendientes, en orden:
+**Al 27/12/2026:** producción tiene aplicadas las migraciones 01–23. Pendiente: **24**
+(`20261227_24_door_sales_cash.sql`, ventas en puerta y caja). Solo agrega tablas, funciones y un aviso
+al cobrar en puerta: la app publicada sigue funcionando igual, antes o después de aplicarla.
+
+El resto de este documento describe el despliegue original de 14–23. Entonces producción tenía las
+migraciones hasta `superadmin_platform` (13) y faltaban, en orden:
 `14 → 16 → 17 → 18 → 19 → 20 → 21 → 22 → 23`, y **15 al final** (ver abajo). Las migraciones 01–05,
 10a y 10b ya están en producción: se añadieron al repositorio solo para poder reconstruir la base.
 
