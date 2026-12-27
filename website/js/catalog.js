@@ -241,6 +241,18 @@
         document.getElementById('category-filter').hidden = categories.length === 0;
     }
 
+    // Explica qué falló y qué puede hacer la persona.
+    function failure(error) {
+        if (!navigator.onLine) return 'Sin conexión a internet. Los eventos se cargarán cuando vuelva.';
+        if (error.status >= 400 && error.status < 500 && ![408, 429].includes(error.status) || error instanceof SyntaxError || error.unexpected) {
+            return 'Hay un problema en nuestro sitio y no podemos mostrar los eventos. No es tu conexión; vuelve más tarde.';
+        }
+        if (error.status || error.name === 'TimeoutError') {
+            return 'El servicio de eventos no responde en este momento. No es tu equipo; intenta de nuevo en unos minutos.';
+        }
+        return 'No pudimos conectar con el servicio de eventos. Revisa tu conexión e intenta de nuevo.';
+    }
+
     async function load(silent) {
         if (demo) {
             events = references;
@@ -262,9 +274,9 @@
                 credentials: 'omit',
                 signal: AbortSignal.timeout(12000)
             });
-            if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
+            if (!response.ok) throw Object.assign(new Error('Catalog HTTP ' + response.status), { status: response.status });
             const data = await response.json();
-            if (!Array.isArray(data)) throw new TypeError('Unexpected public catalog response');
+            if (!Array.isArray(data)) throw Object.assign(new Error('Unexpected public catalog response'), { unexpected: true });
             events = data.filter(event => event && ['active', 'live'].includes(event.status) &&
                 typeof event.id === 'string' && typeof event.name === 'string' && event.starts_at &&
                 Number.isFinite(Date.parse(event.starts_at)))
@@ -277,9 +289,11 @@
                 }));
             if (eventId === null) fillCategories();
             render();
-        } catch {
+        } catch (error) {
             if (silent) return;
-            state.textContent = 'No se pudo cargar el catálogo. Intenta de nuevo.';
+            state.textContent = failure(error);
+            if (config?.dev) state.textContent += ` (Base local: ${config.supabaseUrl}, ver config.local.json)`;
+            console.warn('Catálogo:', error);
             retry.hidden = false;
         }
     }
@@ -293,6 +307,7 @@
     when.addEventListener('change', render);
     category.addEventListener('change', render);
     retry.addEventListener('click', () => load(false));
+    window.addEventListener('online', () => { if (!retry.hidden) load(false); });
     document.addEventListener('check:catalog-refresh', () => load(true));
     window.checkConfig.then(value => {
         if (value.dev) document.body.append(element('p', 'DEV', 'catalog-dev'));

@@ -26,6 +26,13 @@ const mock = `(() => {
     const params = JSON.parse(options.body);
     window.calls.push({ url, name, params });
     const state = window.backend;
+    const broken = new URLSearchParams(location.search).get('falla');
+    if (name === 'public_events' && broken && !window.fixed) {
+      if (broken === 'red') return Promise.reject(new TypeError('Failed to fetch'));
+      if (broken === 'espera') return Promise.reject(new DOMException('', 'TimeoutError'));
+      if (broken === 'forma') return json({});
+      return json({}, Number(broken));
+    }
     if (name === 'public_events') return json([{ id: '${EVENT}', name: 'Evento <b>X</b>', status: 'active',
       starts_at: new Date(Date.now() + 864e5).toISOString(), ends_at: new Date(Date.now() + 9e7).toISOString(),
       venue_name: 'Local de prueba', types: [
@@ -136,6 +143,25 @@ try {
     .filter(a => a.getAttribute('aria-hidden') !== 'true' && a.tabIndex >= 0).length === 1`));
   await page.goto(`${url}/eventos.html?evento=referencia-tusuy`);
   report.check('sin ?demo el evento ficticio no existe', await page.eval('document.body.innerText.includes("ya no está disponible")'));
+
+  const message = () => page.eval('document.getElementById("catalog-state").textContent');
+  for (const [fault, expected] of [['red', 'No pudimos conectar'], ['espera', 'no responde'], ['503', 'no responde'],
+    ['429', 'no responde'], ['401', 'problema en nuestro sitio'], ['404', 'problema en nuestro sitio'], ['forma', 'problema en nuestro sitio']]) {
+    await page.goto(`${url}/eventos.html?falla=${fault}`, 300);
+    report.check(`falla «${fault}» explicada`, (await message()).includes(expected), await message());
+  }
+  await page.eval('window.fixed = true');
+  await press('Reintentar');
+  await sleep(500);
+  report.check('«Reintentar» recupera el catálogo', await page.eval('document.querySelectorAll(".catalog-card").length === 1 && document.getElementById("catalog-retry").hidden'));
+  await page.goto(`${url}/eventos.html?falla=red`, 300);
+  await page.eval(`Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false })`);
+  await press('Reintentar');
+  await sleep(300);
+  report.check('sin internet lo dice', (await message()).includes('Sin conexión a internet'));
+  await page.eval(`delete navigator.onLine; window.fixed = true; window.dispatchEvent(new Event('online'))`);
+  await sleep(500);
+  report.check('al volver la conexión carga solo', await page.eval('document.querySelectorAll(".catalog-card").length === 1'));
 
   await page.goto(`${url}/eventos.html?demo`);
   report.check('la demostración se anuncia y no consulta la base',
