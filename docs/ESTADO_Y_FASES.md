@@ -291,7 +291,7 @@ eventos.
 |---|---|---|---|---|---|---|
 | F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que ya no se usa (está pausado y su dominio no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. **Resuelto (27/12/2026):** en local se lee el catálogo real, solo lectura y con la compra desactivada (sin `config.local.json`); la app usa la base real por defecto o la demo. | Alta | Decisión del propietario | Baja | Hecho | Roger — Backend |
 | F6-02 (14) | Actualizar `website/tests/navigation.mjs`, escrita para el sitio anterior, a `organizadores.html`. | Media | — | Media | Hecho | Geraldine — Pruebas |
-| F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. Mismo origen (27/12/2026): al entrar por un enlace con `?code=` (recuperar contraseña) Flutter registra un error de historial en la consola; no impide continuar. | Baja | — | Media | Pendiente | Roger — Frontend |
+| F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. Mismo origen (27/12/2026): al entrar por un enlace con `?code=` (recuperar contraseña) Flutter registra un error de historial en la consola; no impide continuar. **Pospuesto (27/12/2026):** exige cambiar el sistema de navegación de toda la app (acceso, escáner y diálogos incluidos); no conviene arriesgarlo antes del piloto. | Baja | Piloto | Media | Pendiente | Roger — Frontend |
 | F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Parcial | Geraldine — Pruebas |
 | F6-05 (17) | Automatizar el despliegue de la demo pública (hoy se redespliega a mano). Preparado (27/12/2026) en `.github/workflows/demo.yml`: al cambiar la app en `main`, prueba, compila y publica la demo. **Falta** crear un token de Vercel y guardarlo en GitHub como secreto `VERCEL_TOKEN`; sin él no publica. Sin ejecutar todavía. | Baja | — | Baja | Parcial | Roger — Backend |
 | F6-06 (18) | La pantalla `/comprar` de la app seguía sin enlace. Decidido el 25/12/2026: no se elimina; redirige a `eventos.html` del sitio (conserva el evento) y solo la demo mantiene la compra simulada. | Baja | — | Baja | Hecho | Geraldine — Frontend |
@@ -326,24 +326,10 @@ No se probaron aún: aprobación o rechazo por el administrador, emisión y vist
 aspecto en celular del flujo de compra real (la prueba simulada sí lo cubre, sin desplazamiento
 horizontal).
 
-### Reparto entre Roger y Geraldine
+### Responsables
 
-Cada uno tiene **15 de las 30 filas** y trabajo en las seis fases. El reparto no es al azar puro:
-lo hice mezclando tipos y manteniendo juntas las tareas encadenadas para que una persona no espere
-a la otra.
-
-| Persona | Filas | Backend | Frontend | Pruebas |
-|---|---|---|---|---|
-| Roger | F1-01, F1-03, F2-01b, F2-01c, F3-02, F3-04, F4-03, F4-04, F5-02, F5-03, F5-05, F6-01, F6-03, F6-05, F6-09 | F1-03, F4-04, F5-03, F5-05, F6-01, F6-05, F6-09 | F2-01b, F4-03, F5-02, F5-03, F5-05, F6-03 | F1-01, F2-01c, F3-02, F3-04 |
-| Geraldine | F1-02, F2-01a, F3-01, F3-03, F3-05, F4-01, F4-02, F4-05, F5-01, F5-04, F6-02, F6-04, F6-06, F6-07, F6-08 | F1-02, F2-01a, F3-01, F3-03, F4-05, F5-01 | F3-05, F4-01, F4-02, F4-05, F5-04, F6-06, F6-08 | F2-01a (SQL), F6-02, F6-04 |
-
-**Dependencias entre personas que no se pudieron evitar (señaladas):**
-- **Cierre de la Fase 2:** la prueba con cámara real y QR real necesita F2-01a (Geraldine) y
-  F2-01b (Roger).
-- **Piloto (Fase 4):** lo hacen los dos y exige las Fases 2 y 3.
-- **F6-09 (Roger):** depende de que las tareas de Geraldine en la Fase 6 estén cerradas.
-- **F5-04 (Geraldine):** reutiliza las pantallas de staff que Roger toca en F2-01b (fase anterior,
-  no dentro de la misma fase).
+Desde el 27/12/2026 ya no hay reparto entre Roger y Geraldine: todas las tareas las lleva la persona
+propietaria. Los nombres que quedan en las tablas y en «En paralelo» son históricos.
 
 ## 5. Decisiones que dependen del propietario
 
