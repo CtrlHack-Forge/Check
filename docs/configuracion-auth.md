@@ -39,6 +39,10 @@ avisos de vencimiento de la prueba (tabla `trial_notifications`).
 Authentication → Providers → Email → **Minimum password length: 8**. No exijas clases de
 caracteres (se permiten frases). *Leaked password protection* requiere plan Pro: no se contrató.
 
+**Recuperación:** la app usa la plantilla *Reset password* original, con su enlace
+(`{{ .ConfirmationURL }}`). El enlace vuelve a la dirección de la app, que debe estar en
+Authentication → URL Configuration → **Redirect URLs**; si no está, Supabase usa la *Site URL*.
+
 ## 4. MFA (TOTP)
 
 Authentication → **Multi-Factor**: TOTP habilitado (registro y verificación). Después de validar

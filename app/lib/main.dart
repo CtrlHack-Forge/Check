@@ -21,6 +21,7 @@ import 'screens/payments_screens.dart';
 import 'screens/venue_settings_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/mfa_screen.dart';
+import 'screens/recover_password_screen.dart';
 import 'screens/register_screen.dart';
 import 'services/app_session.dart';
 import 'services/auth_service.dart';
@@ -98,6 +99,8 @@ class _CheckAppState extends State<CheckApp> {
   }
 
   Future<void> _onAuthChange(AuthState state) async {
+    // Antes de mirar el navegador: puede llegar mientras la app todavía arranca.
+    if (state.event == AuthChangeEvent.passwordRecovery) AuthService.recovering = true;
     final nav = _navigatorKey.currentState;
     if (nav == null) return;
 
@@ -124,7 +127,10 @@ class _CheckAppState extends State<CheckApp> {
           return;
         }
         nav.pushNamedAndRemoveUntil(AppSession.entryRoute, (route) => false);
+      case AuthChangeEvent.passwordRecovery:
+        nav.pushNamedAndRemoveUntil('/nueva-clave', (route) => false);
       case AuthChangeEvent.signedOut:
+        AuthService.recovering = false;
         AppSession.clear();
         nav.pushNamedAndRemoveUntil('/login', (route) => false);
       default:
@@ -169,6 +175,8 @@ class _CheckAppState extends State<CheckApp> {
         // Direcciones antiguas (selectores ya retirados): siguen funcionando.
         '/bienvenida': (_) => const RegisterScreen(),
         '/acceso-locales': (_) => const LoginScreen(),
+        // Se llega por el enlace del correo; entrar a mano pasa por [_Bootstrap].
+        '/nueva-clave': (_) => const NewPasswordScreen(),
         '/mfa': (_) => const RoleGuard(roles: {'admin', 'super_admin'}, allowMfaPending: true, child: MfaScreen()),
         // Privadas: cada una exige el rol correspondiente (RoleGuard).
         '/completar-perfil': (_) => const RoleGuard(roles: {'admin'}, child: CompleteProfileScreen()),
@@ -259,6 +267,10 @@ class _BootstrapState extends State<_Bootstrap> {
     // Flutter puede construir esta ruta debajo de un enlace directo. En ese
     // caso no debe reemplazar la pantalla que el usuario ya está viendo.
     if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+    if (AuthService.recovering) {
+      Navigator.of(context).pushReplacementNamed('/nueva-clave');
+      return;
+    }
 
     if (hasSession && error == null) {
       Navigator.of(context).pushReplacementNamed(AppSession.entryRoute);

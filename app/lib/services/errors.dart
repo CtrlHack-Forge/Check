@@ -40,6 +40,14 @@ String _authMessage(AuthException e) {
   if (code == 'mfa_verification_failed' || msg.contains('invalid totp')) {
     return 'El código del autenticador no es correcto. Revisa que la hora del teléfono sea automática.';
   }
+  if (msg.contains('code verifier')) {
+    return 'Abre el enlace en el mismo navegador donde lo pediste, o pide uno nuevo desde aquí.';
+  }
+  if (msg.contains('link') && (msg.contains('expired') || msg.contains('invalid'))) {
+    return 'El enlace no es válido o ya venció. Pide uno nuevo.';
+  }
+  if (code == 'same_password') return 'La contraseña nueva debe ser distinta de la anterior.';
+  if (code == 'insufficient_aal') return 'Falta el código de tu autenticador. Vuelve a abrir el enlace del correo.';
   if (code == 'otp_expired' || msg.contains('expired') || msg.contains('invalid') && msg.contains('token')) {
     return 'El código es incorrecto o ya venció.';
   }

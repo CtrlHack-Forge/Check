@@ -216,7 +216,7 @@ Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
 | F5-01 (9) | Envío de avisos de vencimiento por correo (7, 3 y 1 días y al vencer). Hoy solo hay panel y falta proveedor. | Media | Decisión de proveedor de correo | Media | Pendiente | Geraldine — Backend |
-| F5-02 (10) | Recuperación de contraseña. | Media | — | Media | Pendiente | Roger — Frontend |
+| F5-02 (10) | Recuperación de contraseña. | Media | — | Media | Parcial | Roger — Frontend |
 | F5-03 (11) | Ventas presenciales por staff y cierre de caja. | Media | Piloto; F2-01b (misma persona) | Alta | Pendiente | Roger — Backend y Frontend |
 | F5-04 (12) | Pantalla de ingreso manual y carga masiva CSV. | Media | F2-01b (de la otra persona, fase anterior), solo para el ingreso manual | Media | Hecho | Geraldine — Frontend |
 | F5-05 (13) | Operación offline. La decisión actual es validar solo en línea; solo si el piloto demuestra que la conexión en puerta es un problema real. | Baja | Piloto | Alta | Pendiente | Roger — Backend y Frontend |
@@ -241,6 +241,14 @@ eventos y «Sin QR» en el escáner: busca por nombre, confirma y registra.
 - Una entrada sin pagar se avisa: hay que cobrarla antes y queda pagada a nombre de quien la registró.
   No muestra el importe, porque la búsqueda de la base no lo entrega.
 
+**F5-02 (27/12/2026).** «¿Olvidaste tu contraseña?» envía un enlace por correo; al abrirlo se crea la
+contraseña nueva, se cierran todas las sesiones y se entra con ella.
+
+- No dice si el correo tiene cuenta. El enlace solo sirve en el navegador donde se pidió.
+- Con segundo factor activo pide también el código del autenticador.
+- Probado con un servidor simulado. **Falta** probarlo con un correo real: requiere el SMTP propio y
+  revisar las direcciones permitidas ([configuracion-auth.md](configuracion-auth.md), secciones 2 y 3).
+
 ### Fase 6 — Calidad y cierre
 
 - **Qué queremos:** dejar el proyecto probado, ordenado y reproducible, y cerrar el entorno
@@ -259,7 +267,7 @@ eventos y «Sin QR» en el escáner: busca por nombre, confirma y registra.
 |---|---|---|---|---|---|---|
 | F6-01 (21) | Config local desactualizada (hallado el 15/12/2026): `website/config.local.json` y `app/env/dev.json` apuntan a `CHECK-DEV`, que ya no se usa (está pausado y su dominio no resuelve). En local el catálogo no carga y no se puede comprar. Decidir a qué base apuntar (producción con cuidado, o demo) y actualizar la nota del README. | Alta | Decisión del propietario | Baja | Pendiente | Roger — Backend |
 | F6-02 (14) | Actualizar `website/tests/navigation.mjs`, escrita para el sitio anterior, a `organizadores.html`. | Media | — | Media | Hecho | Geraldine — Pruebas |
-| F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. | Baja | — | Media | Pendiente | Roger — Frontend |
+| F6-03 (15) | En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder. Mismo origen (27/12/2026): al entrar por un enlace con `?code=` (recuperar contraseña) Flutter registra un error de historial en la consola; no impide continuar. | Baja | — | Media | Pendiente | Roger — Frontend |
 | F6-04 (16) | Integración continua y pruebas de extremo a extremo con sesiones reales. | Media | F6-02 (misma persona) | Alta | Parcial | Geraldine — Pruebas |
 | F6-05 (17) | Automatizar el despliegue de la demo pública (hoy se redespliega a mano). | Baja | — | Baja | Pendiente | Roger — Backend |
 | F6-06 (18) | La pantalla `/comprar` de la app seguía sin enlace. Decidido el 25/12/2026: no se elimina; redirige a `eventos.html` del sitio (conserva el evento) y solo la demo mantiene la compra simulada. | Baja | — | Baja | Hecho | Geraldine — Frontend |

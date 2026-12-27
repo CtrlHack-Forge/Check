@@ -8,6 +8,7 @@ import '../services/errors.dart';
 import '../theme/app_theme.dart';
 import '../widgets/auth_scaffold.dart';
 import '../services/superadmin_service.dart' show PlatformStatus;
+import 'recover_password_screen.dart';
 import 'register_screen.dart';
 import 'verification_screen.dart';
 
@@ -37,8 +38,7 @@ class _LoginScreenState extends State<LoginScreen> {
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) return 'Ingresa tu correo';
-    final regex = RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$');
-    if (!regex.hasMatch(email)) return 'Correo inválido';
+    if (!AuthService.looksLikeEmail(email)) return 'Correo inválido';
     return null;
   }
 
@@ -147,8 +147,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Recuperación de contraseña — próximamente')),
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => RecoverPasswordScreen(email: _emailController.text.trim())),
                   );
                 },
                 child: const Text('¿Olvidaste tu contraseña?'),

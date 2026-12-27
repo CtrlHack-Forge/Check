@@ -189,8 +189,7 @@ extremo con sesiones reales.
 - La app real está en `check-demo-three.vercel.app` (nombre de proyecto engañoso).
 - En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder.
 - Sin implementar: ventas presenciales por staff, cierre de
-  caja, operación offline, pantalla de ingreso manual, recuperación de
-  contraseña.
+  caja y operación offline.
 - Protección contra contraseñas filtradas: requiere plan Pro de Supabase.
 - El menú de secciones del sitio se oculta en móvil (diseño actual).
 

@@ -117,6 +117,36 @@ class AuthService {
     }
   }
 
+  static bool looksLikeEmail(String email) => RegExp(r'^[\w.+-]+@[\w-]+\.[\w.-]+$').hasMatch(email);
+
+  /// Se abrió un enlace de recuperación y falta elegir la contraseña nueva. Mientras
+  /// tanto `main.dart` no entra al panel.
+  static bool recovering = false;
+
+  /// Envía el enlace para cambiar la contraseña. Supabase responde igual exista o no
+  /// la cuenta. El enlace solo sirve en el navegador donde se pidió (PKCE).
+  static Future<void> requestPasswordReset(String email) async {
+    if (kDemo) return Future<void>.delayed(const Duration(milliseconds: 400));
+    await _auth.resetPasswordForEmail(email.trim(), redirectTo: _webOrigin);
+  }
+
+  /// Guarda la contraseña nueva y cierra todas las sesiones, por si alguien más tenía
+  /// la anterior. El cierre lleva al inicio de sesión (`main.dart`).
+  static Future<void> changePassword(String password) async {
+    await _auth.updateUser(UserAttributes(password: password));
+    recovering = false;
+    try {
+      await _auth.signOut(scope: SignOutScope.global);
+    } on AuthException {
+      await _auth.signOut(); // la contraseña ya cambió: al menos se cierra esta
+    }
+  }
+
+  static Future<void> cancelRecovery() {
+    recovering = false;
+    return signOut();
+  }
+
   /// OAuth con Google. Requiere habilitar el proveedor en Supabase
   /// (Authentication → Providers → Google) y registrar la URL de redirección.
   static Future<void> signInWithGoogle() async {
