@@ -184,7 +184,7 @@ línea; la simulación queda solo en la demo.
 | F4-01 (22) | UI/UX: el catálogo muestra a la vez «Todavía no hay eventos públicos» y 12 «eventos de referencia» con fechas del 27 al 29/11/2026, ya pasadas, bajo «Cartelera de las capturas». Retirarlos, actualizar fechas o dejarlos solo en la demo. | Alta | Decisión del propietario | Baja | Hecho | Geraldine — Frontend |
 | F4-02 (23) | UI/UX: la tarjeta de un evento de referencia dice «sin venta habilitada» pero su detalle ofrece «Probar compra». Unificar el mensaje. | Media | F4-01 (misma persona) | Baja | Hecho | Geraldine — Frontend |
 | F4-03 (24) | UI/UX: «No se pudo cargar el catálogo» es genérico y solo ofrece «Reintentar». Distinguir sin conexión, base caída y configuración errónea. | Media | — | Baja | Hecho | Roger — Frontend |
-| F4-04 (25) | Flujo: los eventos terminados siguen en estado `active` («Noche de Revisión», terminó el 6/12; «Fiesta de Revisión», el 13/12). Pasan a «finalizado» solos o se avisa al administrador. *A confirmar:* cómo los muestra su panel y si ya existe un cierre automático. | Media | — | Media | Pendiente | Roger — Backend |
+| F4-04 (25) | Flujo: los eventos terminados siguen en estado `active` («Noche de Revisión», terminó el 6/12; «Fiesta de Revisión», el 13/12). Pasan a «finalizado» solos o se avisa al administrador. *A confirmar:* cómo los muestra su panel y si ya existe un cierre automático. | Media | — | Media | Hecho | Roger — Backend |
 | F4-05 (26) | Flujo/UX: tras «Ya pagué» el comprador ya no puede cancelar. Probablemente es intencional (el pago informado conserva el cupo), pero deja sin salida a quien se equivoca. Decidido el 26/12/2026: la regla se mantiene y la pantalla la explica. Si hubo un error, el administrador o un verificador de pagos rechaza el pedido desde la app. | Media | — | Media | Hecho | Geraldine — Backend y Frontend |
 
 **Resultado (24/12/2026).**
@@ -200,6 +200,14 @@ línea; la simulación queda solo en la demo.
   base apunta `config.local.json`.
 
 Estos cambios del sitio llegan a los compradores cuando se publiquen en Vercel.
+
+**F4-04 (27/12/2026).** No existe cierre automático. Se eligió avisar y no cerrar solo: cerrar es
+definitivo y un evento puede alargarse.
+
+- El administrador ve «Un evento ya terminó y sigue abierto» en el inicio y en el detalle, y la etiqueta
+  «Terminó» en la lista. Lo cierra con el botón «Cerrar evento» que ya existía.
+- Un evento terminado no cuenta como activo en el inicio. El staff deja de verlo 12 horas después de su
+  hora de fin. Sin cambios en la base.
 
 ### Fase 5 — Funcionalidad de operación
 

@@ -388,7 +388,7 @@ class Avatar extends StatelessWidget {
 ///
 /// `porCobrar` = ticket emitido pero con el pago pendiente (evento de pago);
 /// `pendiente` = ticket listo (pagado) que todavía no ingresó.
-enum BadgeStatus { activo, borrador, cerrado, ingreso, pendiente, porCobrar, cancelado }
+enum BadgeStatus { activo, borrador, terminado, cerrado, ingreso, pendiente, porCobrar, cancelado }
 
 class StatusBadge extends StatelessWidget {
   const StatusBadge(this.status, {super.key});
@@ -401,6 +401,7 @@ class StatusBadge extends StatelessWidget {
       BadgeStatus.activo => (AppColors.accentSubtle, AppColors.accentPrimary, AppColors.accentPrimary, 'Activo'),
       BadgeStatus.ingreso => (AppColors.accentSubtle, AppColors.accentPrimary, AppColors.accentPrimary, 'Ingresó'),
       BadgeStatus.borrador => (AppColors.bgDraft, AppColors.textDisabled, AppColors.textSecondary, 'Borrador'),
+      BadgeStatus.terminado => (AppColors.bgDraft, AppColors.textDisabled, AppColors.textSecondary, 'Terminó'),
       BadgeStatus.pendiente => (AppColors.bgDraft, AppColors.textDisabled, AppColors.textSecondary, 'Pendiente'),
       BadgeStatus.porCobrar => (AppColors.bgDraft, AppColors.textDisabled, AppColors.textSecondary, 'Por cobrar'),
       BadgeStatus.cerrado => (AppColors.bgDanger, AppColors.error, AppColors.error, 'Cerrado'),

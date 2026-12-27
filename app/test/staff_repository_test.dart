@@ -110,6 +110,14 @@ void main() {
     expect(o.reason, contains('no está activo'));
   });
 
+  test('los eventos terminados hace más de medio día no se listan', () async {
+    await repo((_) => json(<Object>[])).assignedEvents();
+    final q = calls.single.url.queryParameters;
+    expect(q['status'], 'in.("active","live")');
+    final from = DateTime.parse(q['ends_at']!.replaceFirst('gt.', ''));
+    expect(DateTime.now().difference(from).inHours, 12);
+  });
+
   test('sin permiso avisa aparte; una caída no se confunde con un rechazo', () async {
     await expectLater(
         scan(repo((_) => json({'message': 'forbidden', 'code': '42501'}, 403))), throwsA(isA<StaffForbidden>()));

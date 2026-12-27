@@ -78,6 +78,9 @@ class EventItem {
   bool get isLive => dbStatus == 'live';
   bool get isOpen => isActive || isLive;
 
+  /// Pasó su hora de fin y nadie lo cerró.
+  bool hasEnded([DateTime? now]) => isOpen && !endsAt.isAfter(now ?? DateTime.now());
+
   // Transiciones permitidas por el trigger `guard_event`:
   // draft->active, active->draft, active->live, live->finished, active->finished.
   bool get canActivate => isDraft;
@@ -89,7 +92,7 @@ class EventItem {
 
   BadgeStatus get status => switch (dbStatus) {
         'draft' => BadgeStatus.borrador,
-        'active' || 'live' => BadgeStatus.activo,
+        'active' || 'live' => hasEnded() ? BadgeStatus.terminado : BadgeStatus.activo,
         _ => BadgeStatus.cerrado, // finished | suspended
       };
 }

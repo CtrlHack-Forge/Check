@@ -52,6 +52,8 @@ class SupabaseStaffRepository implements StaffRepository {
         .from('events')
         .select('id, name, starts_at, capacity')
         .inFilter('status', ['active', 'live'])
+        // Un evento puede alargarse; pasado medio día es uno que nadie cerró.
+        .gt('ends_at', DateTime.now().toUtc().subtract(const Duration(hours: 12)).toIso8601String())
         .order('starts_at');
     final out = <StaffEvent>[];
     for (final r in rows) {

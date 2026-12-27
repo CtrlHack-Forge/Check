@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/async_states.dart';
+import '../widgets/ended_events_notice.dart';
 import '../widgets/payment_cutoff_alert.dart';
 import '../widgets/trial_banner.dart';
 
@@ -139,7 +140,7 @@ class _DashboardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final f = featured;
-    final activeEvents = events.where((e) => e.isOpen).length;
+    final activeEvents = events.where((e) => e.isOpen && !e.hasEnded()).length;
     final checkins = f?.checkins ?? 0;
     final lastHour = f?.checkinsLastHour ?? 0;
     final occupancyPct = f == null ? 0.0 : f.occupancy * 100;
@@ -152,6 +153,7 @@ class _DashboardContent extends StatelessWidget {
           const _Header(),
           const TrialBanner(),
           PaymentCutoffAlert(onReview: () => Navigator.of(context).pushNamed('/pagos')),
+          EndedEventsNotice(events: events, onReview: () => Navigator.of(context).pushNamed('/eventos')),
           const SizedBox(height: AppSpacing.s8),
           Wrap(
             spacing: AppSpacing.s6,

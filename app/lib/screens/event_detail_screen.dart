@@ -9,6 +9,7 @@ import '../theme/app_theme.dart';
 import '../widgets/admin_modals.dart';
 import '../widgets/admin_scaffold.dart';
 import '../widgets/async_states.dart';
+import '../widgets/ended_events_notice.dart';
 import '../widgets/ticket_categories_section.dart';
 
 /// "Detalle de Evento" — cabecera con estado + acciones, 3 métricas (Total,
@@ -308,6 +309,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             ),
         ],
       ),
+      EndedEventsNotice(events: [event]),
       const SizedBox(height: AppSpacing.s5),
       Wrap(
         spacing: AppSpacing.s6,
