@@ -62,7 +62,7 @@ cumplidas:
 
 | Regla | Situación |
 |---|---|
-| Ventas presenciales, cierre de caja y justificación de diferencias | Implementado en la migración 24 y la app (F5-03); **sin aplicar en producción** |
+| Ventas presenciales, cierre de caja y justificación de diferencias | Implementado en la migración 24 (aplicada el 28/12/2026) y la app (F5-03); **falta publicar la app** |
 | Operación offline, cupos preasignados, sincronización e incidencias | No implementado: la validación de QR es **solo en línea** (sin conexión no se valida nada) |
 | Ingreso manual sin QR con auditoría | Implementado (F5-04): `search_tickets` y `confirm_checkin`, con pantalla propia |
 

@@ -25,7 +25,7 @@ Las reglas de negocio se exigen en la base de datos; la interfaz solo las explic
 ## 2. Qué está hecho
 
 ### Backend y reglas de negocio
-- Migraciones 01–24 escritas (24 **sin aplicar**, ver F5-03); 14–23 aplicadas en producción (`lvejfwatzdqpzftjraut`) el 28/11/2026
+- Migraciones 01–24 escritas; la 24 aplicada en producción el 28/12/2026 (ver F5-03); 14–23 aplicadas en producción (`lvejfwatzdqpzftjraut`) el 28/11/2026
   según el registro de trabajo.
 - Ciclo de vida del evento con auditoría, categorías con cupos y aforo, precios históricos,
   máximo 3 pedidos activos por teléfono y sin sobreventa.
@@ -260,7 +260,9 @@ contraseña nueva, se cierran todas las sesiones y se entra con ella.
 **Exportar tickets (27/12/2026).** El botón «Exportar CSV» de Tickets, que era un aviso de «próximamente»,
 descarga todos los tickets del local con teléfono, evento, estado, pago y hora de ingreso (solo web).
 
-**F5-03 (27/12/2026): código y pruebas listos; falta aplicar la migración 24 en producción.** El staff con
+**F5-03 (28/12/2026): migración 24 aplicada en producción; falta publicar la app y probarla con un evento
+real.** Funciones idénticas a las del repositorio, tablas sin acceso directo y 0 avisos de seguridad ERROR
+(5 WARN más del tipo ya revisado en F1-02, por las 5 funciones nuevas). El staff con
 permiso «Vender en puerta» (antes «Emitir entradas», que no hacía nada) tiene «Venta en puerta» en sus
 eventos.
 
@@ -271,7 +273,6 @@ eventos.
 - Al cerrar cuenta el efectivo; si no cuadra, exige un motivo. Una caja cerrada no se modifica. El
   administrador ve todas las cajas en el detalle del evento y puede cerrar una olvidada.
 - Sin devoluciones: cancelar una entrada vendida no descuenta la caja; la diferencia se explica al cerrar.
-- Hasta aplicar la migración, la pantalla avisa que todavía no está habilitada.
 
 ### Fase 6 — Calidad y cierre
 

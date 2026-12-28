@@ -12,7 +12,7 @@ con inventario consistente y trazabilidad de cada decisión.
 
 ## Estado (23/12/2026)
 
-> Las migraciones 01–23 están aplicadas en producción (`lvejfwatzdqpzftjraut`); falta la 24. El proyecto
+> Las migraciones 01–24 están aplicadas en producción (`lvejfwatzdqpzftjraut`). El proyecto
 > temporal `CHECK-DEV` **ya no se usa**: las validaciones «en Supabase DEV» de la tabla son del
 > 27/11/2026. Pendientes: [docs/ESTADO_Y_FASES.md](docs/ESTADO_Y_FASES.md).
 
@@ -189,7 +189,7 @@ extremo con sesiones reales.
 - Falta un despliegue público de la demo: los botones del sitio llevan a la app real.
 - La app real está en `check-demo-three.vercel.app` (nombre de proyecto engañoso).
 - En la app, el botón «adelante» del navegador no recupera la pantalla tras retroceder.
-- Ventas en puerta y cierre de caja: falta aplicar la migración 24 en producción.
+- Ventas en puerta y cierre de caja: la base está lista; falta publicar la app y probarlo con un evento real.
 - Sin implementar: operación offline.
 - Protección contra contraseñas filtradas: requiere plan Pro de Supabase.
 - El menú de secciones del sitio se oculta en móvil (diseño actual).

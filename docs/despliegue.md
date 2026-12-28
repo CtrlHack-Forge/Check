@@ -14,9 +14,8 @@ persona propietaria.
 
 ## 1. Diferencias entre producción y el repositorio
 
-**Al 27/12/2026:** producción tiene aplicadas las migraciones 01–23. Pendiente: **24**
-(`20261227_24_door_sales_cash.sql`, ventas en puerta y caja). Solo agrega tablas, funciones y un aviso
-al cobrar en puerta: la app publicada sigue funcionando igual, antes o después de aplicarla.
+**Al 28/12/2026:** producción tiene aplicadas las migraciones 01–24; no hay ninguna pendiente. La 24
+(ventas en puerta y caja) es compatible con la app publicada antes de ella.
 
 El resto de este documento describe el despliegue original de 14–23. Entonces producción tenía las
 migraciones hasta `superadmin_platform` (13) y faltaban, en orden:
