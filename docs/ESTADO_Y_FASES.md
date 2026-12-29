@@ -25,14 +25,14 @@ Las reglas de negocio se exigen en la base de datos; la interfaz solo las explic
 ## 2. Qué está hecho
 
 ### Backend y reglas de negocio
-- Migraciones 01–24 escritas; la 24 aplicada en producción el 28/12/2026 (ver F5-03); 14–23 aplicadas en producción (`lvejfwatzdqpzftjraut`) el 28/11/2026
+- Migraciones 01–25 escritas; la 25 **sin aplicar** (ver F5-01); la 24 aplicada en producción el 28/12/2026 (ver F5-03); 14–23 aplicadas en producción (`lvejfwatzdqpzftjraut`) el 28/11/2026
   según el registro de trabajo.
 - Ciclo de vida del evento con auditoría, categorías con cupos y aforo, precios históricos,
   máximo 3 pedidos activos por teléfono y sin sobreventa.
 - Prueba gratuita de 14 días, restricciones comerciales y planes (interruptor apagado).
 - MFA TOTP exigido en la base, con recuperación y revocación de sesiones (interruptor apagado).
 - Aviso al administrador de pagos sin revisar tras el corte de las 10:00.
-- 3 Edge Functions: `create-staff`, `create-venue`, `mfa-reset`.
+- 3 Edge Functions: `create-staff`, `create-venue`, `mfa-reset`. Una cuarta, `send-notices`, sin desplegar.
 
 ### App
 - Registro con OTP, inicio de sesión por rol, paneles de administrador, staff y superadmin.
@@ -223,7 +223,7 @@ definitivo y un evento puede alargarse.
 
 | ID | Tarea | Prioridad | Dependencias | Dificultad | Estado | Responsable |
 |---|---|---|---|---|---|---|
-| F5-01 (9) | Envío de avisos de vencimiento por correo (7, 3 y 1 días y al vencer). Hoy solo hay panel y falta proveedor. | Media | Decisión de proveedor de correo | Media | Pendiente | Geraldine — Backend |
+| F5-01 (9) | Envío de avisos de vencimiento por correo (7, 3 y 1 días y al vencer). Código listo; falta proveedor. | Media | Decisión de proveedor de correo | Media | Parcial | Geraldine — Backend |
 | F5-02 (10) | Recuperación de contraseña. | Media | — | Media | Parcial | Roger — Frontend |
 | F5-03 (11) | Ventas presenciales por staff y cierre de caja. | Media | Piloto; F2-01b (misma persona) | Alta | Parcial | Roger — Backend y Frontend |
 | F5-04 (12) | Pantalla de ingreso manual y carga masiva CSV. | Media | F2-01b (de la otra persona, fase anterior), solo para el ingreso manual | Media | Hecho | Geraldine — Frontend |
@@ -248,6 +248,17 @@ eventos y «Sin QR» en el escáner: busca por nombre, confirma y registra.
   últimos dígitos del teléfono para distinguir a personas con el mismo nombre.
 - Una entrada sin pagar se avisa: hay que cobrarla antes y queda pagada a nombre de quien la registró.
   No muestra el importe, porque la búsqueda de la base no lo entrega.
+
+**F5-01 (29/12/2026): código y pruebas listos; falta el proveedor de correo.** La cola de avisos ya
+funcionaba (migración 19); la 25 y la Edge Function `send-notices` agregan el envío, con Resend o Brevo.
+
+- Cada aviso llega al correo del administrador del local, con la fecha y hora exactas del vencimiento.
+- Un envío fallido se reintenta con espera creciente. Si ya salió un aviso más nuevo, o pasaron 3 días, el
+  viejo no se envía. No se escribe a locales con plan, suspendidos o con el correo sin confirmar.
+- Mientras `commercial_gate` esté apagado, el correo no dice que se bloquean las ventas.
+- Probado con cola y proveedor simulados. **Falta:** elegir proveedor y dominio, aplicar la migración 25,
+  desplegar la función, activarla ([configuracion-auth.md](configuracion-auth.md), sección 6) y ver llegar un
+  correo real.
 
 **F5-02 (27/12/2026).** «¿Olvidaste tu contraseña?» envía un enlace por correo; al abrirlo se crea la
 contraseña nueva, se cierran todas las sesiones y se entra con ella.

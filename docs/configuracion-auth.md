@@ -80,3 +80,44 @@ propias):
 | Cancelación | Cerrar o rechazar en Google | Mensaje de error, sin sesión |
 | Persistencia | Recargar la página | La sesión se mantiene |
 | Con MFA activo | Entrar como administrador | Pide el autenticador antes del panel |
+
+## 6. Avisos de vencimiento por correo (F5-01)
+
+Requiere el dominio verificado en el proveedor (sección 2) y, en este orden:
+
+1. Aplicar la migración 25.
+2. Desplegar la Edge Function `send-notices` **sin verificación de JWT** (la protege su propio secreto).
+3. Edge Functions → Secrets (nunca en el repositorio):
+
+   | Secreto | Valor |
+   |---|---|
+   | `EMAIL_PROVIDER` | `resend` o `brevo` |
+   | `EMAIL_API_KEY` | Clave del proveedor, con permiso solo de envío si lo ofrece |
+   | `EMAIL_FROM` | Dirección del dominio verificado |
+   | `EMAIL_REPLY_TO` | Opcional: correo que alguien lea; el aviso invita a responder |
+   | `APP_URL` | Opcional: dirección de la app, para el enlace |
+   | `NOTICES_SECRET` | Texto largo al azar |
+
+4. Activar la extensión `pg_net` y programar la llamada, con el mismo `NOTICES_SECRET`:
+
+```sql
+create extension if not exists pg_net;
+select vault.create_secret('<NOTICES_SECRET>', 'notices_secret');
+select cron.schedule('send-notices', '*/10 * * * *', $$
+  select net.http_post(
+    url := 'https://lvejfwatzdqpzftjraut.supabase.co/functions/v1/send-notices',
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-notices-secret',
+      (select decrypted_secret from vault.decrypted_secrets where name = 'notices_secret')),
+    body := '{}'::jsonb, timeout_milliseconds := 120000)
+$$);
+-- Detener: select cron.unschedule('send-notices');
+```
+
+El secreto solo permite adelantar el envío de avisos que ya tocaban; no da acceso a datos.
+
+Revisar los resultados (`sent`, `failed`, `skipped` o `pending` con su `last_error`):
+
+```sql
+select v.name, n.kind, n.email_status, n.attempts, n.last_error, n.sent_at
+from public.trial_notifications n join public.venues v on v.id = n.venue_id order by n.due_at desc;
+```

@@ -12,7 +12,7 @@ con inventario consistente y trazabilidad de cada decisión.
 
 ## Estado (23/12/2026)
 
-> Las migraciones 01–24 están aplicadas en producción (`lvejfwatzdqpzftjraut`). El proyecto
+> Las migraciones 01–24 están aplicadas en producción (`lvejfwatzdqpzftjraut`); falta la 25. El proyecto
 > temporal `CHECK-DEV` **ya no se usa**: las validaciones «en Supabase DEV» de la tabla son del
 > 27/11/2026. Pendientes: [docs/ESTADO_Y_FASES.md](docs/ESTADO_Y_FASES.md).
 
@@ -25,7 +25,7 @@ con inventario consistente y trazabilidad de cada decisión.
 | MFA TOTP exigido en la base y recuperación | Validado en Supabase DEV con sesiones simuladas · **falta prueba con autenticador real** |
 | Registro con código OTP | Implementado · **falta configurar la plantilla y validar con un correo real** |
 | Google OAuth | Implementado · **pendiente de validación manual** |
-| Avisos de vencimiento | Panel implementado, cola probada · **envío por correo pendiente (sin proveedor)** |
+| Avisos de vencimiento | Panel implementado · envío por correo programado y probado con un proveedor simulado · **falta elegir proveedor y activarlo** |
 | Corte de las 10:00: aviso al administrador | Validado en Supabase DEV (SQL) · interfaz probada con widgets |
 | Demo | Validada con pruebas · **sin despliegue público** |
 
@@ -96,6 +96,8 @@ en el repositorio.
 | 20 | MFA exigido y recuperación | Aplicada |
 | 21 | Revocar sesiones al restablecer MFA | Aplicada |
 | 23 | Aviso de pagos sin revisar tras las 10:00 del día del evento | Aplicada |
+| 24 | Ventas en puerta y cierre de caja | Aplicada |
+| 25 | Envío por correo de los avisos de vencimiento | **Pendiente** |
 
 Interruptores de despliegue en `platform_settings` (apagados por defecto): `commercial_gate`
 (restricciones comerciales) y `mfa_required`.
@@ -149,7 +151,7 @@ Detalle y las 22 decisiones aprobadas: [docs/reglas-negocio-v1.md](docs/reglas-n
   resuelven pagos, se controlan accesos y se conservan los datos.
 - **Corte de las 10:00** del día del evento (hora de Bolivia): si quedan pagos informados sin
   revisar, **solo se avisa** al administrador; no se anulan ni se liberan cupos.
-- **Avisos:** 7, 3, 1 días y al vencer (panel; correo pendiente).
+- **Avisos:** 7, 3, 1 días y al vencer (panel; el correo falta activarlo).
 - **Planes:** el superadministrador los activa tras verificar el pago; no hay cobro automático.
   El sitio publica Starter Bs 150, Pro Bs 350 y Local Premium Bs 600 al mes; en la base
   `plan_limits.price_bs` sigue en 0 y la app no muestra precios.
@@ -169,6 +171,8 @@ Detalle y las 22 decisiones aprobadas: [docs/reglas-negocio-v1.md](docs/reglas-n
 | `python supabase/tests/integration/api_security.py` | API pública anónima: tablas, funciones, Edge Functions | 9/9 |
 | `supabase/tests/24_scanner_door.sql` | Puerta como staff: ingreso, reingreso, borrador, búsqueda manual, permisos | 33/33 (27/12/2026, Postgres temporal local) |
 | `supabase/tests/25_door_sales_cash.sql` | Venta en puerta, reintentos, permisos, cierre de caja | 37/37 (27/12/2026, Postgres temporal local) |
+| `supabase/tests/26_trial_notice_emails.sql` | Cola de avisos por correo: permisos, reintentos, reemplazos | 26/26 (29/12/2026, Postgres temporal local) |
+| `node --experimental-strip-types --test supabase/tests/functions/send_notices.test.mjs` | Envío de avisos con proveedor simulado | 10/10 (29/12/2026) |
 | `node website/tests/checkout.mjs` | Compra y demostración con backend simulado | Aprobada (24/12/2026) |
 | `node website/tests/navigation.mjs` | Entrada y `organizadores.html` en navegador real | Aprobada (24/12/2026) |
 | `node website/tests/app_demo.mjs` | App demo en navegador real | 8/9: «adelante» del navegador no funciona tras retroceder |

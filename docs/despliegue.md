@@ -14,8 +14,12 @@ persona propietaria.
 
 ## 1. Diferencias entre producción y el repositorio
 
-**Al 28/12/2026:** producción tiene aplicadas las migraciones 01–24; no hay ninguna pendiente. La 24
+**Al 28/12/2026:** producción tiene aplicadas las migraciones 01–24. La 24
 (ventas en puerta y caja) es compatible con la app publicada antes de ella.
+
+**Pendiente: 25** (`20261229_25_trial_notice_emails.sql`) y la Edge Function `send-notices`, para los
+avisos por correo. No afectan a la app y no envían nada hasta activarlos con un proveedor:
+[configuracion-auth.md](configuracion-auth.md), sección 6.
 
 El resto de este documento describe el despliegue original de 14–23. Entonces producción tenía las
 migraciones hasta `superadmin_platform` (13) y faltaban, en orden:

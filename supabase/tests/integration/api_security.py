@@ -60,7 +60,8 @@ RPCS = {
     "superadmin_assign_plan": {"p_owner_id": ZERO, "p_plan": "pro", "p_note": "xxxx"},
     "superadmin_authorize_mfa_reset": {"p_user_id": ZERO, "p_reason": "xxxxxxxxxxxx"},
     "ticket_type_stats": {"p_event_id": ZERO}, "session_mfa_status": {},
-    "enqueue_trial_notifications": {},
+    "enqueue_trial_notifications": {}, "claim_trial_notice": {},
+    "finish_trial_notice": {"p_venue_id": ZERO, "p_kind": "d7"},
 }
 allowed = [n for n, body in RPCS.items() if call("POST", f"/rest/v1/rpc/{n}", body)[0] < 400]
 check(f"anónimo no ejecuta {len(RPCS)} funciones privadas", not allowed, allowed or "todas rechazadas")
@@ -71,7 +72,7 @@ check("consultar un pedido exige su token", status >= 400, (body or {}).get("mes
 status, catalog = call("POST", "/rest/v1/rpc/public_events", {})
 leaked = [k for e in catalog or [] for k in e if k in ("owner_id", "bank_account", "bank_beneficiary")]
 check("el catálogo público no expone dueño ni datos bancarios", status == 200 and not leaked, leaked or "ok")
-for fn in ("create-venue", "create-staff", "mfa-reset"):
+for fn in ("create-venue", "create-staff", "mfa-reset", "send-notices"):
     status, _ = call("POST", f"/functions/v1/{fn}", {})
     check(f"Edge Function {fn} rechaza llamadas sin sesión", status in (401, 403), status)
 

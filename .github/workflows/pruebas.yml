@@ -22,6 +22,7 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npm test
+      - run: node --experimental-strip-types --test ../functions/send_notices.test.mjs
 
   web:
     name: Sitio en navegador

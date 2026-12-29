@@ -13,7 +13,7 @@ contradice este documento, manda este documento y el cambio debe registrarse aqu
 | 1 | La prueba gratuita (14 días) se **activa manualmente**; pertenece al local y se usa una sola vez | `start_trial`, `venue_trials` (migraciones 14, 19) | BD + App |
 | 2 | El superadministrador asigna **prueba** (no la inicia) o **plan contratado** | `superadmin_assign_trial` / `superadmin_assign_plan`, `create-venue` | BD + App |
 | 3 | Al vencer: **bloqueo comercial**, sin cerrar el panel ni borrar datos | Triggers de la migración 19 | BD + App. Activar con `platform_settings.commercial_gate` |
-| 4 | Avisos de vencimiento (7, 3, 1 días y al vencer) en el **panel y por correo** | `trial_notifications`, tarea `pg_cron` | Panel: App. **Correo pendiente: falta proveedor de envío** |
+| 4 | Avisos de vencimiento (7, 3, 1 días y al vencer) en el **panel y por correo** | `trial_notifications`, tarea `pg_cron` | Panel: App. **Correo: programado (migración 25, `send-notices`); falta elegir proveedor y activarlo** |
 | 5 | Volver de activo a borrador solo **sin ventas ni QR usados**; reservas pendientes permitidas; motivo obligatorio | `private.require_status_reason` (migración 17) | BD + App |
 | 6 | Las reservas conservan sus 15 minutos; los pagos informados se resuelven aun en borrador; aprobar no reactiva | `declare_payment`, `decide_order` | BD |
 | 7 | **Demo ilimitada** y aislada: no inicializa Supabase ni activa pruebas | Build `DEMO=true` | App. **Falta un despliegue público de la demo** |
